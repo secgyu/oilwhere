@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { BottomTabBar, type TabKey } from "./components/BottomTabBar";
 import { useNavigation } from "./hooks/useNavigation";
+import { CarScreen } from "./screens/CarScreen";
 import { FavoritesScreen } from "./screens/FavoritesScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { PlaceholderScreen } from "./screens/PlaceholderScreen";
@@ -25,9 +26,7 @@ function App() {
       {activeTab === "home" && <HomeScreen onSelectStation={selectStation} />}
       {activeTab === "priceTrend" && <PriceTrendScreen />}
       {activeTab === "favorites" && <FavoritesScreen onSelectStation={selectStation} />}
-      {activeTab === "car" && (
-        <PlaceholderScreen title="내차" description="내 차량 정보와 주유 기록을 준비하고 있어요." />
-      )}
+      {activeTab === "car" && <CarScreen />}
       {activeTab === "more" && <PlaceholderScreen title="더보기" description="설정과 다양한 기능을 준비하고 있어요." />}
       <BottomTabBar active={activeTab} onChange={setActiveTab} />
     </>

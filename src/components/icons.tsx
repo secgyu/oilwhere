@@ -136,6 +136,35 @@ export function ChevronLeftIcon(props: IconProps) {
   );
 }
 
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
+
+export function InfoIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5" />
+      <path d="M12 8h.01" />
+    </svg>
+  );
+}
+
+export function FuelPumpIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <path d="M3 21h11" />
+      <path d="M5 21V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v15" />
+      <path d="M5 11h7" />
+      <path d="M14 9l3 3v5a2 2 0 0 0 4 0V9l-3-3" />
+    </svg>
+  );
+}
+
 export function DropletIcon(props: IconProps) {
   return (
     <svg {...base(props)} style={{ color: props.color }}>
