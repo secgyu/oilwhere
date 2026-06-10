@@ -2,12 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { SortKey } from "../api/opinet";
 import { AppHeader } from "../components/AppHeader";
-import { RegionSheet } from "../components/RegionSheet";
 import { StationCard } from "../components/StationCard";
 import { StationMap } from "../components/StationMap";
 import { ChevronDownIcon } from "../components/icons";
 import { DEFAULT_FUEL, HOME_FUELS, type FuelCode } from "../config/fuels";
-import type { Region } from "../config/regions";
 import { carStore } from "../lib/car";
 import { isInKorea, type LatLng } from "../lib/coords";
 import { useLocationSource } from "../hooks/useLocationSource";
@@ -33,8 +31,6 @@ function initialFuel(): FuelCode {
 export function HomeScreen({ onSelectStation }: HomeScreenProps) {
   const [fuel, setFuel] = useState<FuelCode>(initialFuel);
   const [sort, setSort] = useState<SortKey>("price");
-  const [regionId, setRegionId] = useState<string | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
   const location = useLocationSource();
@@ -61,14 +57,10 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
     [stations],
   );
 
-  const handleSelectRegion = (region: Region) => {
-    setRegionId(region.id);
-    location.selectRegion(region);
-  };
-
-  const handleUseGps = () => {
-    setRegionId(null);
-    location.useGps();
+  const handleRefresh = () => {
+    // 현재 위치를 다시 잡고 주유소 목록을 새로 불러와요.
+    location.requestGps();
+    reload();
   };
 
   return (
@@ -86,7 +78,7 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
       </div>
 
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 50 }}>
-        <AppHeader locationLabel={location.label} onOpenRegion={() => setSheetOpen(true)} />
+        <AppHeader locationLabel={location.label} onRelocate={() => location.requestGps()} onRefresh={handleRefresh} />
         <div style={{ padding: "4px 16px 12px" }}>
           <FuelChips value={fuel} onChange={setFuel} />
         </div>
@@ -120,14 +112,6 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
           </div>
         )}
       </BottomSheet>
-
-      <RegionSheet
-        open={sheetOpen}
-        selectedId={regionId}
-        onClose={() => setSheetOpen(false)}
-        onSelectRegion={handleSelectRegion}
-        onUseGps={handleUseGps}
-      />
     </div>
   );
 }

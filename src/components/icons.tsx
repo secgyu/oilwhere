@@ -37,6 +37,15 @@ export function CompareIcon(props: IconProps) {
   );
 }
 
+export function RefreshIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 4v4h-4" />
+    </svg>
+  );
+}
+
 export function TrendIcon(props: IconProps) {
   return (
     <svg {...base(props)} style={{ color: props.color }}>

@@ -1,11 +1,13 @@
-import { BellIcon, ChevronDownIcon, DropletIcon, PinIcon } from "./icons";
+import appLogo from "../assets/app-logo.png";
+import { PinIcon, RefreshIcon } from "./icons";
 
 interface AppHeaderProps {
   locationLabel: string;
-  onOpenRegion: () => void;
+  onRelocate: () => void;
+  onRefresh: () => void;
 }
 
-export function AppHeader({ locationLabel, onOpenRegion }: AppHeaderProps) {
+export function AppHeader({ locationLabel, onRelocate, onRefresh }: AppHeaderProps) {
   return (
     <header
       style={{
@@ -21,30 +23,18 @@ export function AppHeader({ locationLabel, onOpenRegion }: AppHeaderProps) {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <div
-          style={{
-            width: 30,
-            height: 30,
-            borderRadius: 9,
-            backgroundColor: "#3182F6",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "#FFFFFF",
-          }}
-        >
-          <DropletIcon size={18} />
-        </div>
+        <img src={appLogo} alt="기름어디" width={30} height={30} style={{ borderRadius: 9, objectFit: "cover" }} />
         <span style={{ fontSize: 19, fontWeight: 800, color: "#3182F6" }}>기름어디</span>
       </div>
 
       <button
         type="button"
-        onClick={onOpenRegion}
+        onClick={onRelocate}
+        aria-label="현재 위치 다시 찾기"
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 2,
+          gap: 4,
           border: "none",
           background: "transparent",
           cursor: "pointer",
@@ -65,12 +55,12 @@ export function AppHeader({ locationLabel, onOpenRegion }: AppHeaderProps) {
         >
           {locationLabel}
         </span>
-        <ChevronDownIcon size={16} color="#191F28" />
       </button>
 
       <button
         type="button"
-        aria-label="알림"
+        aria-label="새로고침"
+        onClick={onRefresh}
         style={{
           border: "none",
           background: "transparent",
@@ -79,7 +69,7 @@ export function AppHeader({ locationLabel, onOpenRegion }: AppHeaderProps) {
           color: "#4E5968",
         }}
       >
-        <BellIcon size={22} />
+        <RefreshIcon size={22} />
       </button>
     </header>
   );
