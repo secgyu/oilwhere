@@ -7,7 +7,7 @@ import { useNavigation } from "./hooks/useNavigation";
 import { CarScreen } from "./screens/CarScreen";
 import { FavoritesScreen } from "./screens/FavoritesScreen";
 import { HomeScreen } from "./screens/HomeScreen";
-import { PlaceholderScreen } from "./screens/PlaceholderScreen";
+import { MoreScreen } from "./screens/MoreScreen";
 import { PriceTrendScreen } from "./screens/PriceTrendScreen";
 import { StationDetailScreen } from "./screens/StationDetailScreen";
 
@@ -27,7 +27,7 @@ function App() {
       {activeTab === "priceTrend" && <PriceTrendScreen />}
       {activeTab === "favorites" && <FavoritesScreen onSelectStation={selectStation} />}
       {activeTab === "car" && <CarScreen />}
-      {activeTab === "more" && <PlaceholderScreen title="더보기" description="설정과 다양한 기능을 준비하고 있어요." />}
+      {activeTab === "more" && <MoreScreen />}
       <BottomTabBar active={activeTab} onChange={setActiveTab} />
     </>
   );

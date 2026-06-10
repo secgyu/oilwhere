@@ -165,6 +165,58 @@ export function FuelPumpIcon(props: IconProps) {
   );
 }
 
+export function SettingsIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+    </svg>
+  );
+}
+
+export function MegaphoneIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <path d="m3 11 16-5v12L3 13v-2Z" />
+      <path d="M11.5 16.5a2.5 2.5 0 0 1-4.8-.9" />
+      <path d="M19 9a3 3 0 0 1 0 4" />
+    </svg>
+  );
+}
+
+export function GiftIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <path d="M12 8v13" />
+      <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+      <path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8" />
+      <path d="M16.5 8a2.5 2.5 0 0 0 0-5C13 3 12 8 12 8" />
+    </svg>
+  );
+}
+
+export function QuestionIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.2a2.5 2.5 0 0 1 4.5 1.4c0 1.6-2 1.9-2 3.4" />
+      <path d="M12 17h.01" />
+    </svg>
+  );
+}
+
+export function HeadsetIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+      <path d="M20 15a2 2 0 0 0-2 2v0a2 2 0 0 0 2 2 1 1 0 0 0 1-1v-4a1 1 0 0 0-1 1Z" />
+      <path d="M4 15a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2 1 1 0 0 1-1-1v-4a1 1 0 0 1 1 1Z" />
+      <path d="M20 18a3 3 0 0 1-3 3h-3" />
+    </svg>
+  );
+}
+
 export function DropletIcon(props: IconProps) {
   return (
     <svg {...base(props)} style={{ color: props.color }}>
