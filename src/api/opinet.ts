@@ -61,10 +61,10 @@ async function getJson<T>(path: string): Promise<T> {
 export async function fetchNearbyStations(params: {
   location: LatLng;
   fuel: FuelCode;
-  sort: SortKey;
+  sort?: SortKey;
   radius?: number;
 }): Promise<Station[]> {
-  const { location, fuel, sort, radius = 5000 } = params;
+  const { location, fuel, sort = "price", radius = 5000 } = params;
 
   const query = new URLSearchParams({
     lat: String(location.lat),

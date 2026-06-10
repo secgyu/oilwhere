@@ -15,9 +15,10 @@ export const FUEL_TYPES: FuelType[] = [
 
 export const DEFAULT_FUEL: FuelCode = "B027";
 
-/** 홈 화면 상단 칩에 노출할 대표 유종 (목업 기준 3종) */
+/** 홈 화면 상단 칩에 노출할 대표 유종 (차량용 4종) */
 export const HOME_FUELS: FuelType[] = [
   { code: "B027", label: "휘발유" },
+  { code: "B034", label: "고급휘발유" },
   { code: "D047", label: "경유" },
   { code: "K015", label: "LPG" },
 ];

@@ -9,7 +9,7 @@ import { DEFAULT_FUEL, HOME_FUELS, type FuelCode } from "../config/fuels";
 import { carStore } from "../lib/car";
 import { isInKorea, type LatLng } from "../lib/coords";
 import { useLocationSource } from "../hooks/useLocationSource";
-import { useStations } from "../hooks/useStations";
+import { prefetchStations, useStations } from "../hooks/useStations";
 
 interface HomeScreenProps {
   onSelectStation: (stationId: string) => void;
@@ -47,6 +47,16 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
     // 최초 1회만 GPS 요청
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 현재 위치가 정해지면 홈 칩의 모든 유종을 미리 받아둬 칩 전환을 즉각적으로 만들어요.
+  useEffect(() => {
+    prefetchStations(
+      center,
+      HOME_FUELS.map((type) => type.code),
+    );
+    // 좌표 값이 바뀔 때만 프리페치 (center 객체 참조 변화는 무시)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [center.lat, center.lng]);
 
   const cheapest = useMemo(
     () =>
@@ -91,15 +101,7 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
         sort={sort}
         onChangeSort={setSort}
       >
-        {loading ? (
-          <GuardMessage>주유소를 찾고 있어요…</GuardMessage>
-        ) : errorMessage != null ? (
-          <GuardMessage actionLabel="다시 시도" onAction={reload}>
-            {errorMessage}
-          </GuardMessage>
-        ) : stations.length === 0 ? (
-          <GuardMessage>주변에 표시할 주유소가 없어요.</GuardMessage>
-        ) : (
+        {stations.length > 0 ? (
           <div>
             {stations.map((station) => (
               <StationCard
@@ -110,6 +112,14 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
               />
             ))}
           </div>
+        ) : loading ? (
+          <GuardMessage>주유소를 찾고 있어요…</GuardMessage>
+        ) : errorMessage != null ? (
+          <GuardMessage actionLabel="다시 시도" onAction={reload}>
+            {errorMessage}
+          </GuardMessage>
+        ) : (
+          <GuardMessage>주변에 표시할 주유소가 없어요.</GuardMessage>
         )}
       </BottomSheet>
     </div>
@@ -179,7 +189,7 @@ function BottomSheet({ expanded, onToggle, title, sort, onChangeSort, children }
 
 function FuelChips({ value, onChange }: { value: FuelCode; onChange: (fuel: FuelCode) => void }) {
   return (
-    <div style={{ display: "flex", gap: 8 }}>
+    <div style={{ display: "flex", gap: 6 }}>
       {HOME_FUELS.map((type) => {
         const selected = type.code === value;
         return (
@@ -189,12 +199,14 @@ function FuelChips({ value, onChange }: { value: FuelCode; onChange: (fuel: Fuel
             onClick={() => onChange(type.code)}
             style={{
               flex: 1,
+              minWidth: 0,
               border: selected ? "none" : "1px solid #E5E8EB",
               borderRadius: 22,
-              padding: "11px 0",
-              fontSize: 15,
+              padding: "11px 4px",
+              fontSize: 14,
               fontWeight: 700,
               cursor: "pointer",
+              whiteSpace: "nowrap",
               color: selected ? "#FFFFFF" : "#4E5968",
               backgroundColor: selected ? "#3182F6" : "#FFFFFF",
               boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
