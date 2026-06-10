@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReactElement } from "react";
 
 import {
@@ -9,11 +10,13 @@ import {
   QuestionIcon,
   SettingsIcon,
 } from "../components/icons";
+import { MoreSubPage } from "./more/MoreSubPage";
+import type { MorePageKey } from "./more/types";
 
 const APP_VERSION = "1.0.0";
 
 interface ServiceItem {
-  key: string;
+  key: MorePageKey;
   label: string;
   Icon: (props: { size?: number; color?: string }) => ReactElement;
 }
@@ -26,13 +29,19 @@ const SERVICE_ITEMS: ServiceItem[] = [
   { key: "settings", label: "앱 설정", Icon: SettingsIcon },
 ];
 
-const INFO_ITEMS = [
+const INFO_ITEMS: { key: MorePageKey; label: string }[] = [
   { key: "terms", label: "이용약관" },
   { key: "privacy", label: "개인정보 처리방침" },
   { key: "location-terms", label: "위치기반 서비스 이용약관" },
 ];
 
 export function MoreScreen() {
+  const [page, setPage] = useState<MorePageKey | null>(null);
+
+  if (page != null) {
+    return <MoreSubPage page={page} onBack={() => setPage(null)} />;
+  }
+
   return (
     <div
       style={{
@@ -63,13 +72,18 @@ export function MoreScreen() {
 
       <Section title="서비스">
         {SERVICE_ITEMS.map((item) => (
-          <Row key={item.key} leading={<item.Icon size={22} color="#3182F6" />} label={item.label} />
+          <Row
+            key={item.key}
+            leading={<item.Icon size={22} color="#3182F6" />}
+            label={item.label}
+            onClick={() => setPage(item.key)}
+          />
         ))}
       </Section>
 
       <Section title="정보">
         {INFO_ITEMS.map((item) => (
-          <Row key={item.key} label={item.label} />
+          <Row key={item.key} label={item.label} onClick={() => setPage(item.key)} />
         ))}
         <Row label="버전 정보" value={APP_VERSION} />
       </Section>
@@ -103,12 +117,14 @@ interface RowProps {
   leading?: React.ReactNode;
   /** 값이 있으면 우측에 표시하고 화살표를 숨겨요. (예: 버전 정보) */
   value?: string;
+  onClick?: () => void;
 }
 
-function Row({ label, leading, value }: RowProps) {
+function Row({ label, leading, value, onClick }: RowProps) {
   return (
     <button
       type="button"
+      onClick={onClick}
       style={{
         display: "flex",
         alignItems: "center",
