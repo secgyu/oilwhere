@@ -8,7 +8,7 @@ import { StationMap } from "../components/StationMap";
 import { ChevronDownIcon } from "../components/icons";
 import { DEFAULT_FUEL, HOME_FUELS, type FuelCode } from "../config/fuels";
 import type { Region } from "../config/regions";
-import type { LatLng } from "../lib/coords";
+import { isInKorea, type LatLng } from "../lib/coords";
 import { useLocationSource } from "../hooks/useLocationSource";
 import { useStations } from "../hooks/useStations";
 
@@ -30,7 +30,8 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
   const [expanded, setExpanded] = useState(false);
 
   const location = useLocationSource();
-  const center = location.coords ?? DEFAULT_CENTER;
+  // 오피넷은 국내 데이터만 있어요. GPS가 한국 밖(예: 시뮬레이터 기본 위치)이면 기본 좌표로 대체해요.
+  const center = location.coords != null && isInKorea(location.coords) ? location.coords : DEFAULT_CENTER;
   const { stations, loading, errorMessage, reload } = useStations({
     location: center,
     fuel,

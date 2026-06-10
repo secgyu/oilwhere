@@ -20,6 +20,15 @@ export function katecToLatLng(x: number, y: number): LatLng {
   return { lat, lng };
 }
 
+/**
+ * 좌표가 대한민국 영역 안에 있는지 대략적으로 판별해요.
+ * 오피넷은 국내 데이터만 제공하므로, 시뮬레이터 기본 위치(해외) 등으로
+ * 한국 밖 좌표가 들어오면 기본 좌표로 대체할 때 사용해요.
+ */
+export function isInKorea({ lat, lng }: LatLng): boolean {
+  return lat >= 33 && lat <= 39 && lng >= 124 && lng <= 132;
+}
+
 /** 두 좌표(위경도) 사이의 거리를 미터 단위로 계산해요. (Haversine) */
 export function distanceInMeters(a: LatLng, b: LatLng): number {
   const R = 6371000;
