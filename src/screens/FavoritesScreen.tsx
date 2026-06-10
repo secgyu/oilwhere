@@ -1,5 +1,6 @@
-import { brandColor, brandName } from "../config/fuels";
-import { DropletIcon, StarFilledIcon } from "../components/icons";
+import { brandName } from "../config/fuels";
+import { BrandLogo } from "../components/BrandLogo";
+import { StarFilledIcon } from "../components/icons";
 import { useFavoriteStations, type FavoriteStation } from "../hooks/useFavoriteStations";
 import { favoritesStore, useFavoriteIds } from "../lib/favorites";
 import { formatPrice } from "../lib/format";
@@ -76,21 +77,7 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
         cursor: "pointer",
       }}
     >
-      <div
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: 14,
-          flexShrink: 0,
-          backgroundColor: brandColor(station.brandCode),
-          color: "#FFFFFF",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <DropletIcon size={22} />
-      </div>
+      <BrandLogo brandCode={station.brandCode} size={44} />
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>

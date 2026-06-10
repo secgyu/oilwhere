@@ -1,9 +1,10 @@
-import { brandColor, brandName } from "../config/fuels";
+import { brandName } from "../config/fuels";
 import { favoritesStore, useIsFavorite } from "../lib/favorites";
 import { openDirections } from "../lib/directions";
 import { formatDistance } from "../lib/format";
 import type { Station } from "../types";
-import { DropletIcon, StarFilledIcon, StarIcon } from "./icons";
+import { BrandLogo } from "./BrandLogo";
+import { StarFilledIcon, StarIcon } from "./icons";
 
 interface StationCardProps {
   station: Station;
@@ -27,21 +28,7 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
         borderBottom: "1px solid #F2F4F6",
       }}
     >
-      <div
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 20,
-          flexShrink: 0,
-          backgroundColor: brandColor(station.brandCode),
-          color: "#FFFFFF",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <DropletIcon size={22} />
-      </div>
+      <BrandLogo brandCode={station.brandCode} size={40} />
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
