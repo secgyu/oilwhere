@@ -1,0 +1,17 @@
+{
+  "name": "oilwhere-opinet-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "오피넷 Open API용 Cloudflare Workers 프록시 (CORS 우회 + API 키 보호)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "proj4": "^2.19.10"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "wrangler": "^3.90.0"
+  }
+}
