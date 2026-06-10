@@ -5,10 +5,11 @@ import { ChevronDownIcon } from "../components/icons";
 import { usePriceTrend } from "../hooks/usePriceTrend";
 import { formatAvgPrice, formatDiff } from "../lib/format";
 
-type TrendFuel = "B027" | "D047" | "K015";
+type TrendFuel = "B027" | "B034" | "D047" | "K015";
 
 const FUEL_TABS: { code: TrendFuel; label: string }[] = [
   { code: "B027", label: "휘발유" },
+  { code: "B034", label: "고급휘발유" },
   { code: "D047", label: "경유" },
   { code: "K015", label: "LPG" },
 ];
@@ -167,9 +168,10 @@ function FuelTabs({ value, onChange }: { value: TrendFuel; onChange: (fuel: Tren
               border: "none",
               background: "transparent",
               padding: "14px 0",
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: 700,
               cursor: "pointer",
+              whiteSpace: "nowrap",
               color: selected ? "#3182F6" : "#8B95A1",
             }}
           >
