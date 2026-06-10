@@ -1,19 +1,19 @@
-import { ChevronRightIcon, FuelPumpIcon, InfoIcon } from "../components/icons";
+import { useState } from "react";
 
-/** 내 차 목업 데이터 (실제 차량 연동 전) */
-const CAR = {
-  plate: "12가 3456",
-  fuel: "휘발유",
-  size: "경차",
-  fuelPercent: 65,
-  fuelLiters: 26,
-  efficiency: 16.8,
-  efficiencySeries: [15.9, 16.4, 16.1, 16.8, 17.2, 16.6, 16.8],
-  totalDistance: 12456,
-  estimatedRange: 120,
-};
+import { FUEL_TYPES, fuelLabel, type FuelCode } from "../config/fuels";
+import { usePriceTrend } from "../hooks/usePriceTrend";
+import { carStore, useCarProfile, type CarProfile } from "../lib/car";
+import { formatPrice } from "../lib/format";
+
+const DOWN_COLOR = "#0DAA5A";
+const UP_COLOR = "#F04452";
 
 export function CarScreen() {
+  const car = useCarProfile();
+  const [editing, setEditing] = useState(false);
+
+  const showForm = car == null || editing;
+
   return (
     <div
       style={{
@@ -33,49 +33,47 @@ export function CarScreen() {
         }}
       >
         <span style={{ fontSize: 20, fontWeight: 700, color: "#191F28" }}>내 차</span>
-        <button
-          type="button"
-          style={{
-            border: "none",
-            background: "transparent",
-            fontSize: 15,
-            fontWeight: 600,
-            color: "#8B95A1",
-            cursor: "pointer",
-            padding: 4,
-          }}
-        >
-          차량 관리
-        </button>
+        {car != null && !editing && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            style={{
+              border: "none",
+              background: "transparent",
+              fontSize: 15,
+              fontWeight: 600,
+              color: "#3182F6",
+              cursor: "pointer",
+              padding: 4,
+            }}
+          >
+            차량 관리
+          </button>
+        )}
       </header>
 
       <div style={{ padding: "8px 20px 0", display: "flex", flexDirection: "column", gap: 12 }}>
-        <VehicleCard />
-        <FuelCard />
-        <EfficiencyCard />
-        <DistanceCard />
-        <RefuelAlert />
+        {showForm ? (
+          <CarForm
+            initial={car}
+            onSave={(profile) => {
+              carStore.save(profile);
+              setEditing(false);
+            }}
+            onCancel={car != null ? () => setEditing(false) : undefined}
+          />
+        ) : (
+          <>
+            <VehicleCard car={car} />
+            <FuelPriceCard fuel={car.fuel} />
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-function Card({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      style={{
-        backgroundColor: "#FFFFFF",
-        borderRadius: 16,
-        padding: "18px 18px",
-        boxShadow: "0 1px 6px rgba(0,0,0,0.04)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function VehicleCard() {
+function VehicleCard({ car }: { car: CarProfile }) {
   return (
     <div
       style={{
@@ -103,9 +101,12 @@ function VehicleCard() {
         </span>
       </div>
 
-      <div style={{ marginTop: 14, fontSize: 30, fontWeight: 800, letterSpacing: 1 }}>{CAR.plate}</div>
+      <div style={{ marginTop: 14, fontSize: 30, fontWeight: 800, letterSpacing: 1 }}>
+        {car.plate || "차량 번호 미등록"}
+      </div>
       <div style={{ marginTop: 4, fontSize: 14, color: "rgba(255,255,255,0.85)" }}>
-        {CAR.fuel} · {CAR.size}
+        {fuelLabel(car.fuel)}
+        {car.model ? ` · ${car.model}` : ""}
       </div>
 
       <div style={{ position: "absolute", right: 14, bottom: 12, opacity: 0.95 }}>
@@ -133,67 +134,76 @@ function CarIllustration() {
   );
 }
 
-function FuelCard() {
+function FuelPriceCard({ fuel }: { fuel: FuelCode }) {
+  const { trend, loading, errorMessage } = usePriceTrend(fuel);
+
   return (
     <Card>
-      <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#4E5968" }}>연료 잔량</span>
-        <InfoIcon size={14} color="#B0B8C1" />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <span style={{ fontSize: 14, fontWeight: 600, color: "#4E5968" }}>내 차 유종 평균가</span>
+        <span
+          style={{
+            fontSize: 12,
+            fontWeight: 700,
+            color: "#3182F6",
+            backgroundColor: "#E8F3FF",
+            borderRadius: 6,
+            padding: "3px 8px",
+          }}
+        >
+          {fuelLabel(fuel)}
+        </span>
       </div>
 
-      <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 8 }}>
-        <span style={{ fontSize: 26, fontWeight: 800, color: "#191F28" }}>{CAR.fuelPercent}%</span>
-        <span style={{ fontSize: 14, color: "#8B95A1" }}>(약 {CAR.fuelLiters}L)</span>
-      </div>
-
-      <div style={{ marginTop: 14 }}>
-        <div style={{ height: 8, borderRadius: 4, backgroundColor: "#EDF0F2", overflow: "hidden" }}>
-          <div
-            style={{
-              width: `${CAR.fuelPercent}%`,
-              height: "100%",
-              borderRadius: 4,
-              background: "linear-gradient(90deg, #4593FC, #2272EB)",
-            }}
-          />
+      {loading ? (
+        <div style={{ padding: "20px 0", fontSize: 14, color: "#8B95A1", textAlign: "center" }}>불러오는 중…</div>
+      ) : errorMessage != null || trend == null || trend.series.length === 0 ? (
+        <div style={{ padding: "20px 0", fontSize: 14, color: "#8B95A1", textAlign: "center" }}>
+          평균가 정보를 불러오지 못했어요.
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontSize: 11, color: "#B0B8C1" }}>
-          <span>E</span>
-          <span>F</span>
-        </div>
-      </div>
+      ) : (
+        <>
+          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: 10 }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
+              <span style={{ fontSize: 26, fontWeight: 800, color: "#191F28" }}>{formatPrice(trend.avgPrice)}</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: "#8B95A1" }}>/ L</span>
+            </div>
+            <WeeklyDiff diff={trend.weeklyDiff} />
+          </div>
+          <div style={{ marginTop: 12 }}>
+            <Sparkline series={trend.series.map((point) => point.price)} />
+          </div>
+          <div style={{ marginTop: 8, fontSize: 12, color: "#B0B8C1" }}>전국 평균 · 최근 7일 · 출처 오피넷</div>
+        </>
+      )}
     </Card>
   );
 }
 
-function EfficiencyCard() {
+function WeeklyDiff({ diff }: { diff: number }) {
+  const down = diff <= 0;
+  const color = down ? DOWN_COLOR : UP_COLOR;
   return (
-    <Card>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div>
-          <div style={{ fontSize: 14, fontWeight: 600, color: "#4E5968" }}>평균 연비</div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginTop: 8 }}>
-            <span style={{ fontSize: 26, fontWeight: 800, color: "#191F28" }}>{CAR.efficiency}</span>
-            <span style={{ fontSize: 14, fontWeight: 600, color: "#8B95A1" }}>km/L</span>
-          </div>
-          <div style={{ marginTop: 6, fontSize: 12, color: "#B0B8C1" }}>최근 30일 기준</div>
-        </div>
-        <Sparkline series={CAR.efficiencySeries} />
+    <div style={{ textAlign: "right" }}>
+      <div style={{ fontSize: 15, fontWeight: 700, color }}>
+        {down ? "▼" : "▲"} {Math.abs(diff).toLocaleString("ko-KR")}원
       </div>
-    </Card>
+      <div style={{ fontSize: 12, color: "#8B95A1", marginTop: 2 }}>7일 전 대비</div>
+    </div>
   );
 }
 
 function Sparkline({ series }: { series: number[] }) {
-  const width = 110;
+  const width = 300;
   const height = 56;
   const pad = 6;
   const min = Math.min(...series);
   const max = Math.max(...series);
   const span = Math.max(max - min, 0.1);
+  const denom = Math.max(series.length - 1, 1);
 
   const points = series.map((value, index) => {
-    const x = pad + (index * (width - pad * 2)) / (series.length - 1);
+    const x = pad + (index * (width - pad * 2)) / denom;
     const y = pad + (1 - (value - min) / span) * (height - pad * 2);
     return { x, y };
   });
@@ -201,65 +211,152 @@ function Sparkline({ series }: { series: number[] }) {
   const last = points[points.length - 1];
 
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden>
+    <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden>
       <path d={path} fill="none" stroke="#3182F6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       <circle cx={last.x} cy={last.y} r={3} fill="#3182F6" stroke="#FFFFFF" strokeWidth={2} />
     </svg>
   );
 }
 
-function DistanceCard() {
+function CarForm({
+  initial,
+  onSave,
+  onCancel,
+}: {
+  initial: CarProfile | null;
+  onSave: (profile: CarProfile) => void;
+  onCancel?: () => void;
+}) {
+  const [fuel, setFuel] = useState<FuelCode>(initial?.fuel ?? "B027");
+  const [model, setModel] = useState(initial?.model ?? "");
+  const [plate, setPlate] = useState(initial?.plate ?? "");
+
   return (
     <Card>
-      <div style={{ fontSize: 14, fontWeight: 600, color: "#4E5968" }}>주행 거리</div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginTop: 8 }}>
-        <span style={{ fontSize: 26, fontWeight: 800, color: "#191F28" }}>
-          {CAR.totalDistance.toLocaleString("ko-KR")}
-        </span>
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#8B95A1" }}>km</span>
+      <div style={{ fontSize: 16, fontWeight: 700, color: "#191F28" }}>
+        {initial == null ? "차량 등록" : "차량 정보 수정"}
       </div>
-      <div style={{ marginTop: 6, fontSize: 12, color: "#B0B8C1" }}>총 누적 주행거리</div>
+
+      <FieldLabel>유종</FieldLabel>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {FUEL_TYPES.map((type) => {
+          const selected = type.code === fuel;
+          return (
+            <button
+              key={type.code}
+              type="button"
+              onClick={() => setFuel(type.code)}
+              style={{
+                border: selected ? "none" : "1px solid #E5E8EB",
+                borderRadius: 18,
+                padding: "8px 14px",
+                fontSize: 14,
+                fontWeight: 700,
+                cursor: "pointer",
+                color: selected ? "#FFFFFF" : "#4E5968",
+                backgroundColor: selected ? "#3182F6" : "#FFFFFF",
+              }}
+            >
+              {type.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <FieldLabel>차종·모델 (선택)</FieldLabel>
+      <TextInput value={model} onChange={setModel} placeholder="예: 아반떼 CN7" />
+
+      <FieldLabel>차량 번호 (선택)</FieldLabel>
+      <TextInput value={plate} onChange={setPlate} placeholder="예: 12가 3456" />
+
+      <div style={{ display: "flex", gap: 8, marginTop: 20 }}>
+        {onCancel != null && (
+          <button
+            type="button"
+            onClick={onCancel}
+            style={{
+              flex: 1,
+              border: "none",
+              borderRadius: 12,
+              backgroundColor: "#F2F4F6",
+              color: "#4E5968",
+              fontSize: 15,
+              fontWeight: 700,
+              padding: "13px 0",
+              cursor: "pointer",
+            }}
+          >
+            취소
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => onSave({ fuel, model: model.trim(), plate: plate.trim() })}
+          style={{
+            flex: 2,
+            border: "none",
+            borderRadius: 12,
+            backgroundColor: "#3182F6",
+            color: "#FFFFFF",
+            fontSize: 15,
+            fontWeight: 700,
+            padding: "13px 0",
+            cursor: "pointer",
+          }}
+        >
+          저장
+        </button>
+      </div>
     </Card>
   );
 }
 
-function RefuelAlert() {
+function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <button
-      type="button"
+    <div style={{ marginTop: 18, marginBottom: 8, fontSize: 13, fontWeight: 600, color: "#8B95A1" }}>{children}</div>
+  );
+}
+
+function TextInput({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <input
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
       style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
         width: "100%",
-        textAlign: "left",
-        border: "none",
+        boxSizing: "border-box",
+        border: "1px solid #E5E8EB",
+        borderRadius: 12,
+        padding: "13px 14px",
+        fontSize: 15,
+        color: "#191F28",
+        outline: "none",
+        backgroundColor: "#FFFFFF",
+      }}
+    />
+  );
+}
+
+function Card({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        backgroundColor: "#FFFFFF",
         borderRadius: 16,
-        backgroundColor: "#EAF2FF",
-        padding: "16px 18px",
-        cursor: "pointer",
+        padding: "18px 18px",
+        boxShadow: "0 1px 6px rgba(0,0,0,0.04)",
       }}
     >
-      <div
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 12,
-          flexShrink: 0,
-          backgroundColor: "#3182F6",
-          color: "#FFFFFF",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <FuelPumpIcon size={22} />
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 15, fontWeight: 700, color: "#191F28" }}>주유 시기가 다가왔어요!</div>
-        <div style={{ marginTop: 2, fontSize: 13, color: "#4E5968" }}>예상 주행 가능 거리 {CAR.estimatedRange}km</div>
-      </div>
-      <ChevronRightIcon size={20} color="#8B95A1" />
-    </button>
+      {children}
+    </div>
   );
 }
