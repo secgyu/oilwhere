@@ -1,8 +1,21 @@
 import { katecToLatLng, type LatLng } from "../lib/coords";
 import type { FuelCode } from "../config/fuels";
+import { getMockStationDetail, getMockStations } from "./mockStations";
 import type { Station, StationDetail } from "../types";
 
 const PROXY_URL = import.meta.env.VITE_OPINET_PROXY_URL as string | undefined;
+
+/**
+ * 목업 모드 여부.
+ * - VITE_USE_MOCK_DATA="true" 이거나
+ * - 프록시 주소(VITE_OPINET_PROXY_URL)가 아직 없으면(키 미발급 단계) 자동으로 목업을 사용해요.
+ */
+const USE_MOCK = import.meta.env.VITE_USE_MOCK_DATA === "true" || !PROXY_URL;
+
+/** 목업에서 네트워크 지연을 흉내 내요. */
+function delay<T>(value: T, ms = 350): Promise<T> {
+  return new Promise((resolve) => setTimeout(() => resolve(value), ms));
+}
 
 export type SortKey = "price" | "distance";
 
@@ -62,6 +75,11 @@ export async function fetchNearbyStations(params: {
   radius?: number;
 }): Promise<Station[]> {
   const { location, fuel, sort, radius = 5000 } = params;
+
+  if (USE_MOCK) {
+    return delay(getMockStations(location, fuel, sort));
+  }
+
   const query = new URLSearchParams({
     lat: String(location.lat),
     lng: String(location.lng),
@@ -109,6 +127,10 @@ interface DetailRow {
 
 /** 주유소 상세 정보를 조회해요. */
 export async function fetchStationDetail(id: string): Promise<StationDetail> {
+  if (USE_MOCK) {
+    return delay(getMockStationDetail(id));
+  }
+
   const data = await getJson<OpinetEnvelope<DetailRow>>(`/api/detail?id=${encodeURIComponent(id)}`);
   const row = data.RESULT?.OIL?.[0];
   if (row == null) {

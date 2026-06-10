@@ -12,7 +12,8 @@ interface StationMapProps {
   highlightId?: string;
   /** 최저가로 강조할 주유소 id (말풍선에 '최저가' 라벨 표시) */
   cheapestId?: string;
-  height?: number;
+  /** 지도 높이. 숫자는 px, 문자열은 CSS 값으로 사용해요. (예: "100%") */
+  height?: number | string;
   onSelectStation?: (stationId: string) => void;
 }
 
@@ -88,7 +89,11 @@ export function StationMap({
     }).addTo(map);
     mapRef.current = map;
 
+    // 컨테이너가 100% 높이로 렌더된 직후 타일 크기를 재계산해요.
+    const resizeTimer = window.setTimeout(() => map.invalidateSize(), 0);
+
     return () => {
+      window.clearTimeout(resizeTimer);
       map.remove();
       mapRef.current = null;
     };

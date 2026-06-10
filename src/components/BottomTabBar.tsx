@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 
-import { CarIcon, CompareIcon, DirectionsIcon, HomeIcon, MoreIcon } from "./icons";
+import { CarIcon, HomeIcon, MoreIcon, StarIcon, TrendIcon } from "./icons";
 
-export type TabKey = "home" | "compare" | "directions" | "car" | "more";
+export type TabKey = "home" | "priceTrend" | "favorites" | "car" | "more";
 
 interface TabItem {
   key: TabKey;
@@ -12,8 +12,8 @@ interface TabItem {
 
 const TABS: TabItem[] = [
   { key: "home", label: "홈", Icon: HomeIcon },
-  { key: "compare", label: "비교", Icon: CompareIcon },
-  { key: "directions", label: "길찾기", Icon: DirectionsIcon },
+  { key: "priceTrend", label: "유가추이", Icon: TrendIcon },
+  { key: "favorites", label: "즐겨찾기", Icon: StarIcon },
   { key: "car", label: "내차", Icon: CarIcon },
   { key: "more", label: "더보기", Icon: MoreIcon },
 ];

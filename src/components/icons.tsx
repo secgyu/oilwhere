@@ -37,6 +37,23 @@ export function CompareIcon(props: IconProps) {
   );
 }
 
+export function TrendIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <path d="m3 16 5-5 4 4 8-8" />
+      <path d="M15 7h6v6" />
+    </svg>
+  );
+}
+
+export function StarIcon(props: IconProps) {
+  return (
+    <svg {...base(props)} style={{ color: props.color }}>
+      <path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L12 16.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85L12 3.5Z" />
+    </svg>
+  );
+}
+
 export function DirectionsIcon(props: IconProps) {
   return (
     <svg {...base(props)} style={{ color: props.color }}>

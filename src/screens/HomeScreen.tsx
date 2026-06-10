@@ -8,6 +8,7 @@ import { StationMap } from "../components/StationMap";
 import { ChevronDownIcon } from "../components/icons";
 import { DEFAULT_FUEL, HOME_FUELS, type FuelCode } from "../config/fuels";
 import type { Region } from "../config/regions";
+import type { LatLng } from "../lib/coords";
 import { useLocationSource } from "../hooks/useLocationSource";
 import { useStations } from "../hooks/useStations";
 
@@ -15,15 +16,23 @@ interface HomeScreenProps {
   onSelectStation: (stationId: string) => void;
 }
 
+/** GPS를 아직 못 받았을 때 지도/검색 기준이 되는 기본 좌표 (서울 강남) */
+const DEFAULT_CENTER: LatLng = { lat: 37.5172, lng: 127.0473 };
+
+/** 하단 탭바 높이만큼 바텀시트를 띄워요. */
+const TAB_BAR_OFFSET = "calc(58px + env(safe-area-inset-bottom))";
+
 export function HomeScreen({ onSelectStation }: HomeScreenProps) {
   const [fuel, setFuel] = useState<FuelCode>(DEFAULT_FUEL);
   const [sort, setSort] = useState<SortKey>("price");
   const [regionId, setRegionId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const location = useLocationSource();
+  const center = location.coords ?? DEFAULT_CENTER;
   const { stations, loading, errorMessage, reload } = useStations({
-    location: location.coords,
+    location: center,
     fuel,
     sort,
   });
@@ -53,55 +62,35 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
     location.useGps();
   };
 
-  const showLocationGuard = location.isUsingGps && (location.gpsStatus === "denied" || location.gpsStatus === "error");
-
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#FFFFFF" }}>
-      <AppHeader locationLabel={location.label} onOpenRegion={() => setSheetOpen(true)} />
-
-      <div style={{ padding: "4px 16px 12px" }}>
-        <FuelChips value={fuel} onChange={setFuel} />
+    <div
+      style={{ position: "relative", width: "100%", height: "100dvh", overflow: "hidden", backgroundColor: "#E9EDF1" }}
+    >
+      <div style={{ position: "absolute", inset: 0 }}>
+        <StationMap
+          center={center}
+          stations={stations}
+          cheapestId={cheapest?.id}
+          height="100%"
+          onSelectStation={onSelectStation}
+        />
       </div>
 
-      <StationMap
-        center={location.coords ?? { lat: 37.5665, lng: 126.978 }}
-        stations={stations}
-        cheapestId={cheapest?.id}
-        height={300}
-        onSelectStation={onSelectStation}
-      />
-
-      <section
-        style={{
-          position: "relative",
-          marginTop: -20,
-          backgroundColor: "#FFFFFF",
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
-          boxShadow: "0 -4px 16px rgba(0,0,0,0.06)",
-          padding: "20px 20px 100px",
-          minHeight: 320,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 8,
-          }}
-        >
-          <span style={{ fontSize: 18, fontWeight: 700, color: "#191F28" }}>내 주변 주유소</span>
-          <SortToggle value={sort} onChange={setSort} />
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 50 }}>
+        <AppHeader locationLabel={location.label} onOpenRegion={() => setSheetOpen(true)} />
+        <div style={{ padding: "4px 16px 12px" }}>
+          <FuelChips value={fuel} onChange={setFuel} />
         </div>
+      </div>
 
-        {showLocationGuard ? (
-          <GuardMessage actionLabel="위치 권한 다시 요청" onAction={location.requestGps}>
-            {location.gpsError ?? "위치 정보를 가져오지 못했어요."}
-          </GuardMessage>
-        ) : location.coords == null ? (
-          <GuardMessage>현재 위치를 확인하고 있어요…</GuardMessage>
-        ) : loading ? (
+      <BottomSheet
+        expanded={expanded}
+        onToggle={() => setExpanded((prev) => !prev)}
+        title="내 주변 주유소"
+        sort={sort}
+        onChangeSort={setSort}
+      >
+        {loading ? (
           <GuardMessage>주유소를 찾고 있어요…</GuardMessage>
         ) : errorMessage != null ? (
           <GuardMessage actionLabel="다시 시도" onAction={reload}>
@@ -121,7 +110,7 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
             ))}
           </div>
         )}
-      </section>
+      </BottomSheet>
 
       <RegionSheet
         open={sheetOpen}
@@ -131,6 +120,67 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
         onUseGps={handleUseGps}
       />
     </div>
+  );
+}
+
+interface BottomSheetProps {
+  expanded: boolean;
+  onToggle: () => void;
+  title: string;
+  sort: SortKey;
+  onChangeSort: (sort: SortKey) => void;
+  children: React.ReactNode;
+}
+
+function BottomSheet({ expanded, onToggle, title, sort, onChangeSort, children }: BottomSheetProps) {
+  return (
+    <section
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: TAB_BAR_OFFSET,
+        zIndex: 60,
+        backgroundColor: "#FFFFFF",
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        boxShadow: "0 -6px 24px rgba(0,0,0,0.12)",
+        height: expanded ? "62dvh" : 300,
+        transition: "height 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={expanded ? "목록 접기" : "목록 펼치기"}
+        style={{
+          border: "none",
+          background: "transparent",
+          padding: "10px 0 4px",
+          cursor: "pointer",
+          display: "flex",
+          justifyContent: "center",
+        }}
+      >
+        <span style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "#D1D6DB", display: "block" }} />
+      </button>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "4px 20px 8px",
+        }}
+      >
+        <span style={{ fontSize: 18, fontWeight: 700, color: "#191F28" }}>{title}</span>
+        <SortToggle value={sort} onChange={onChangeSort} />
+      </div>
+
+      <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 16px" }}>{children}</div>
+    </section>
   );
 }
 
@@ -154,6 +204,7 @@ function FuelChips({ value, onChange }: { value: FuelCode; onChange: (fuel: Fuel
               cursor: "pointer",
               color: selected ? "#FFFFFF" : "#4E5968",
               backgroundColor: selected ? "#3182F6" : "#FFFFFF",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
             }}
           >
             {type.label}
@@ -254,7 +305,7 @@ function GuardMessage({
         flexDirection: "column",
         alignItems: "center",
         gap: 16,
-        padding: "56px 24px",
+        padding: "48px 24px",
         textAlign: "center",
         color: "#8B95A1",
         fontSize: 15,
