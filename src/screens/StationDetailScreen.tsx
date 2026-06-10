@@ -1,9 +1,10 @@
 import { Loader } from "@toss/tds-mobile";
 
-import { ChevronLeftIcon } from "../components/icons";
+import { ChevronLeftIcon, StarFilledIcon, StarIcon } from "../components/icons";
 import { StationMap } from "../components/StationMap";
 import { brandName, FUEL_TYPES } from "../config/fuels";
 import { useStationDetail } from "../hooks/useStationDetail";
+import { favoritesStore, useIsFavorite } from "../lib/favorites";
 import { formatPrice } from "../lib/format";
 import type { Station, StationDetail } from "../types";
 
@@ -17,7 +18,7 @@ export function StationDetailScreen({ stationId, onBack }: StationDetailScreenPr
 
   return (
     <div style={{ paddingBottom: 32 }}>
-      <Header onBack={onBack} title={detail?.name ?? "주유소 정보"} />
+      <Header onBack={onBack} title={detail?.name ?? "주유소 정보"} stationId={detail != null ? stationId : null} />
 
       {loading && (
         <div style={{ display: "flex", justifyContent: "center", padding: "80px 0" }}>
@@ -34,7 +35,7 @@ export function StationDetailScreen({ stationId, onBack }: StationDetailScreenPr
   );
 }
 
-function Header({ onBack, title }: { onBack: () => void; title: string }) {
+function Header({ onBack, title, stationId }: { onBack: () => void; title: string; stationId: string | null }) {
   return (
     <div
       style={{
@@ -68,6 +69,8 @@ function Header({ onBack, title }: { onBack: () => void; title: string }) {
       </button>
       <span
         style={{
+          flex: 1,
+          minWidth: 0,
           fontSize: 17,
           fontWeight: 600,
           color: "#191F28",
@@ -78,7 +81,30 @@ function Header({ onBack, title }: { onBack: () => void; title: string }) {
       >
         {title}
       </span>
+      {stationId != null && <FavoriteButton stationId={stationId} />}
     </div>
+  );
+}
+
+function FavoriteButton({ stationId }: { stationId: string }) {
+  const favorited = useIsFavorite(stationId);
+  return (
+    <button
+      type="button"
+      onClick={() => favoritesStore.toggle(stationId)}
+      aria-label={favorited ? "즐겨찾기 해제" : "즐겨찾기 추가"}
+      style={{
+        border: "none",
+        background: "transparent",
+        display: "flex",
+        alignItems: "center",
+        padding: 8,
+        cursor: "pointer",
+        flexShrink: 0,
+      }}
+    >
+      {favorited ? <StarFilledIcon size={24} color="#3182F6" /> : <StarIcon size={24} color="#C4CCD4" />}
+    </button>
   );
 }
 

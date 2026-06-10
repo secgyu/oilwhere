@@ -1,8 +1,9 @@
 import { brandColor, brandName } from "../config/fuels";
+import { favoritesStore, useIsFavorite } from "../lib/favorites";
 import { openDirections } from "../lib/directions";
 import { formatDistance } from "../lib/format";
 import type { Station } from "../types";
-import { DropletIcon } from "./icons";
+import { DropletIcon, StarFilledIcon, StarIcon } from "./icons";
 
 interface StationCardProps {
   station: Station;
@@ -11,6 +12,8 @@ interface StationCardProps {
 }
 
 export function StationCard({ station, isCheapest, onClick }: StationCardProps) {
+  const favorited = useIsFavorite(station.id);
+
   return (
     <div
       onClick={onClick}
@@ -67,6 +70,26 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
           {station.isSelf ? " · 셀프" : ""}
         </div>
       </div>
+
+      <button
+        type="button"
+        aria-label={favorited ? "즐겨찾기 해제" : "즐겨찾기 추가"}
+        onClick={(event) => {
+          event.stopPropagation();
+          favoritesStore.toggle(station.id);
+        }}
+        style={{
+          border: "none",
+          background: "transparent",
+          padding: 4,
+          cursor: "pointer",
+          display: "flex",
+          alignSelf: "flex-start",
+          flexShrink: 0,
+        }}
+      >
+        {favorited ? <StarFilledIcon size={22} color="#3182F6" /> : <StarIcon size={22} color="#C4CCD4" />}
+      </button>
 
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 1 }}>
