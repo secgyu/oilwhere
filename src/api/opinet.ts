@@ -139,20 +139,24 @@ export async function fetchPriceTrend(prodcd: FuelCode): Promise<PriceTrend> {
     getJson<OpinetEnvelope<SidoRow>>(`/api/price-sido?prodcd=${prodcd}`),
   ]);
 
+  // 전국 평균가는 일별 변동이 1원 미만(소수점)이라, 정수로 반올림하면 그래프가 평평해져요.
+  // 오피넷 표기처럼 소수 둘째 자리까지 살려요.
+  const round2 = (value: number) => Math.round(value * 100) / 100;
+
   const series = (recent.RESULT?.OIL ?? [])
     .filter((row) => row.DATE != null)
-    .map((row) => ({ date: String(row.DATE), price: Math.round(toNumber(row.PRICE)) }))
+    .map((row) => ({ date: String(row.DATE), price: round2(toNumber(row.PRICE)) }))
     .filter((point) => point.price > 0);
 
   const avgPrice = series.length > 0 ? series[series.length - 1].price : 0;
-  const weeklyDiff = series.length >= 2 ? series[series.length - 1].price - series[0].price : 0;
+  const weeklyDiff = series.length >= 2 ? round2(series[series.length - 1].price - series[0].price) : 0;
 
   const regions = (sido.RESULT?.OIL ?? [])
     .filter((row) => row.SIDOCD != null && row.SIDOCD !== "00")
     .map((row) => ({
       name: row.SIDONM ?? "",
-      price: Math.round(toNumber(row.PRICE)),
-      diff: Math.round(toNumber(row.DIFF) * 10) / 10,
+      price: round2(toNumber(row.PRICE)),
+      diff: round2(toNumber(row.DIFF)),
     }))
     .filter((region) => region.price > 0);
 

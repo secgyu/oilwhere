@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { PriceTrend, RegionPrice } from "../api/opinet";
 import { ChevronDownIcon } from "../components/icons";
 import { usePriceTrend } from "../hooks/usePriceTrend";
-import { formatPrice } from "../lib/format";
+import { formatAvgPrice, formatDiff } from "../lib/format";
 
 type TrendFuel = "B027" | "D047" | "K015";
 
@@ -12,6 +12,14 @@ const FUEL_TABS: { code: TrendFuel; label: string }[] = [
   { code: "D047", label: "경유" },
   { code: "K015", label: "LPG" },
 ];
+
+const PERIODS: { days: number; label: string }[] = [
+  { days: 7, label: "최근 7일" },
+  { days: 5, label: "최근 5일" },
+  { days: 3, label: "최근 3일" },
+];
+
+const ALL_REGION = "전국";
 
 const DOWN_COLOR = "#0DAA5A";
 const UP_COLOR = "#F04452";
@@ -24,7 +32,15 @@ function formatDateLabel(yyyymmdd: string): string {
 
 export function PriceTrendScreen() {
   const [fuel, setFuel] = useState<TrendFuel>("B027");
+  const [region, setRegion] = useState<string>(ALL_REGION);
+  const [days, setDays] = useState<number>(7);
+  const [helpOpen, setHelpOpen] = useState(false);
   const { trend, loading, errorMessage, reload } = usePriceTrend(fuel);
+
+  const regionOptions = useMemo(() => [ALL_REGION, ...(trend?.regions.map((r) => r.name) ?? [])], [trend]);
+  const isNationwide = region === ALL_REGION;
+  const selectedRegion = isNationwide ? null : (trend?.regions.find((r) => r.name === region) ?? null);
+  const periodLabel = PERIODS.find((p) => p.days === days)?.label ?? "최근 7일";
 
   return (
     <div
@@ -47,13 +63,14 @@ export function PriceTrendScreen() {
         <button
           type="button"
           aria-label="도움말"
+          onClick={() => setHelpOpen((prev) => !prev)}
           style={{
             width: 26,
             height: 26,
             borderRadius: 13,
             border: "none",
-            backgroundColor: "#F2F4F6",
-            color: "#8B95A1",
+            backgroundColor: helpOpen ? "#3182F6" : "#F2F4F6",
+            color: helpOpen ? "#FFFFFF" : "#8B95A1",
             fontSize: 14,
             fontWeight: 700,
             cursor: "pointer",
@@ -63,11 +80,19 @@ export function PriceTrendScreen() {
         </button>
       </header>
 
+      {helpOpen && <HelpPanel />}
+
       <FuelTabs value={fuel} onChange={setFuel} />
 
       <div style={{ display: "flex", justifyContent: "space-between", padding: "16px 20px 8px" }}>
-        <DropdownButton label="전국" />
-        <DropdownButton label="최근 7일" />
+        <Dropdown value={region} options={regionOptions} onSelect={setRegion} />
+        {isNationwide && (
+          <Dropdown
+            value={periodLabel}
+            options={PERIODS.map((p) => p.label)}
+            onSelect={(label) => setDays(PERIODS.find((p) => p.label === label)?.days ?? 7)}
+          />
+        )}
       </div>
 
       {loading ? (
@@ -78,17 +103,50 @@ export function PriceTrendScreen() {
         </StateMessage>
       ) : trend == null || trend.series.length === 0 ? (
         <StateMessage>표시할 유가 정보가 없어요.</StateMessage>
-      ) : (
+      ) : isNationwide ? (
         <>
           <div style={{ padding: "8px 20px 0" }}>
-            <PriceCard trend={trend} />
+            <PriceCard trend={trend} days={days} periodLabel={periodLabel} />
           </div>
-          <RegionSection regions={trend.regions} />
+          <RegionSection regions={trend.regions} onSelect={setRegion} />
           <div style={{ padding: "16px 20px", fontSize: 12, color: "#B0B8C1" }}>
             * 출처: 오피넷(한국석유공사). 지역별 변동은 전일 대비예요.
           </div>
         </>
+      ) : selectedRegion != null ? (
+        <div style={{ padding: "8px 20px 0" }}>
+          <RegionDetailCard region={selectedRegion} onShowNationwide={() => setRegion(ALL_REGION)} />
+        </div>
+      ) : (
+        <StateMessage actionLabel="전국 보기" onAction={() => setRegion(ALL_REGION)}>
+          선택한 지역 정보를 찾을 수 없어요.
+        </StateMessage>
       )}
+    </div>
+  );
+}
+
+function HelpPanel() {
+  return (
+    <div
+      style={{
+        margin: "0 20px 4px",
+        padding: 16,
+        backgroundColor: "#F2F4F6",
+        borderRadius: 12,
+        fontSize: 13,
+        lineHeight: 1.7,
+        color: "#4E5968",
+      }}
+    >
+      <div style={{ fontWeight: 700, color: "#333D4B", marginBottom: 6 }}>유가추이는 이렇게 봐요</div>
+      <div>• 데이터 출처는 오피넷(한국석유공사)이에요.</div>
+      <div>• 전국 그래프는 최근 일별 평균가 추이예요. 기간은 7·5·3일로 바꿀 수 있어요.</div>
+      <div>• 지역을 고르면 해당 시도의 현재 평균가와 전일 대비 변동을 보여줘요.</div>
+      <div>
+        • 색상은 <span style={{ color: DOWN_COLOR, fontWeight: 700 }}>하락</span> /{" "}
+        <span style={{ color: UP_COLOR, fontWeight: 700 }}>상승</span>을 뜻해요.
+      </div>
     </div>
   );
 }
@@ -135,52 +193,170 @@ function FuelTabs({ value, onChange }: { value: TrendFuel; onChange: (fuel: Tren
   );
 }
 
-function DropdownButton({ label }: { label: string }) {
+function Dropdown({
+  value,
+  options,
+  onSelect,
+}: {
+  value: string;
+  options: string[];
+  onSelect: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <button
-      type="button"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 4,
-        border: "1px solid #E5E8EB",
-        borderRadius: 8,
-        backgroundColor: "#FFFFFF",
-        padding: "7px 10px",
-        fontSize: 13,
-        fontWeight: 600,
-        color: "#4E5968",
-        cursor: "pointer",
-      }}
-    >
-      {label}
-      <ChevronDownIcon size={14} color="#8B95A1" />
-    </button>
+    <div style={{ position: "relative" }}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 4,
+          border: "1px solid #E5E8EB",
+          borderRadius: 8,
+          backgroundColor: "#FFFFFF",
+          padding: "7px 10px",
+          fontSize: 13,
+          fontWeight: 600,
+          color: "#4E5968",
+          cursor: "pointer",
+        }}
+      >
+        {value}
+        <ChevronDownIcon size={14} color="#8B95A1" />
+      </button>
+
+      {open && (
+        <>
+          <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 10 }} />
+          <div
+            style={{
+              position: "absolute",
+              top: "100%",
+              left: 0,
+              zIndex: 11,
+              marginTop: 4,
+              backgroundColor: "#FFFFFF",
+              borderRadius: 12,
+              boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
+              padding: 6,
+              minWidth: 124,
+              maxHeight: 264,
+              overflowY: "auto",
+            }}
+          >
+            {options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => {
+                  onSelect(option);
+                  setOpen(false);
+                }}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  textAlign: "left",
+                  border: "none",
+                  background: option === value ? "#F2F4F6" : "transparent",
+                  borderRadius: 8,
+                  padding: "10px 12px",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: option === value ? "#3182F6" : "#333D4B",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
-function PriceCard({ trend }: { trend: PriceTrend }) {
-  const down = trend.weeklyDiff <= 0;
+function PriceCard({ trend, days, periodLabel }: { trend: PriceTrend; days: number; periodLabel: string }) {
+  const series = trend.series.slice(-days);
+  const latest = series.length > 0 ? series[series.length - 1].price : 0;
+  const diff = series.length >= 2 ? latest - series[0].price : 0;
+  const down = diff <= 0;
   const diffColor = down ? DOWN_COLOR : UP_COLOR;
 
   return (
     <div style={{ border: "1px solid #EDF0F2", borderRadius: 16, padding: "18px 16px" }}>
-      <div style={{ fontSize: 13, color: "#8B95A1" }}>전국 평균 가격</div>
+      <div style={{ fontSize: 13, color: "#8B95A1" }}>전국 평균 가격 · {periodLabel}</div>
 
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: 6 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-          <span style={{ fontSize: 30, fontWeight: 800, color: "#3182F6" }}>{formatPrice(trend.avgPrice)}</span>
+          <span style={{ fontSize: 28, fontWeight: 800, color: "#3182F6" }}>{formatAvgPrice(latest)}</span>
           <span style={{ fontSize: 14, fontWeight: 600, color: "#8B95A1" }}>L당</span>
         </div>
         <div style={{ textAlign: "right" }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: diffColor }}>
-            {down ? "▼" : "▲"} {Math.abs(trend.weeklyDiff).toLocaleString("ko-KR")}원
+            {down ? "▼" : "▲"} {formatDiff(diff)}원
           </div>
-          <div style={{ fontSize: 12, color: "#8B95A1", marginTop: 2 }}>7일 전 대비</div>
+          <div style={{ fontSize: 12, color: "#8B95A1", marginTop: 2 }}>기간 변동</div>
         </div>
       </div>
 
-      <TrendChart series={trend.series.map((p) => p.price)} labels={trend.series.map((p) => formatDateLabel(p.date))} />
+      <TrendChart series={series.map((p) => p.price)} labels={series.map((p) => formatDateLabel(p.date))} />
+    </div>
+  );
+}
+
+function RegionDetailCard({ region, onShowNationwide }: { region: RegionPrice; onShowNationwide: () => void }) {
+  const down = region.diff <= 0;
+  const diffColor = down ? DOWN_COLOR : UP_COLOR;
+
+  return (
+    <div style={{ border: "1px solid #EDF0F2", borderRadius: 16, padding: "18px 16px" }}>
+      <div style={{ fontSize: 13, color: "#8B95A1" }}>{region.name} 평균 가격</div>
+
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: 6 }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
+          <span style={{ fontSize: 28, fontWeight: 800, color: "#3182F6" }}>{formatAvgPrice(region.price)}</span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: "#8B95A1" }}>L당</span>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: diffColor }}>
+            {down ? "▼" : "▲"} {formatDiff(region.diff)}원
+          </div>
+          <div style={{ fontSize: 12, color: "#8B95A1", marginTop: 2 }}>전일 대비</div>
+        </div>
+      </div>
+
+      <div
+        style={{
+          marginTop: 16,
+          padding: "12px 14px",
+          backgroundColor: "#F8F9FA",
+          borderRadius: 12,
+          fontSize: 12,
+          lineHeight: 1.6,
+          color: "#8B95A1",
+        }}
+      >
+        지역별 일별 추이 그래프는 오피넷에서 제공하지 않아요.{" "}
+        <button
+          type="button"
+          onClick={onShowNationwide}
+          style={{
+            border: "none",
+            background: "transparent",
+            padding: 0,
+            color: "#3182F6",
+            fontWeight: 700,
+            fontSize: 12,
+            cursor: "pointer",
+          }}
+        >
+          전국 추이 보기
+        </button>
+      </div>
     </div>
   );
 }
@@ -188,7 +364,7 @@ function PriceCard({ trend }: { trend: PriceTrend }) {
 function TrendChart({ series, labels }: { series: number[]; labels: string[] }) {
   const width = 340;
   const height = 200;
-  const padL = 40;
+  const padL = 50;
   const padR = 18;
   const padT = 16;
   const padB = 24;
@@ -198,10 +374,11 @@ function TrendChart({ series, labels }: { series: number[]; labels: string[] }) 
 
   const dataMin = Math.min(...series);
   const dataMax = Math.max(...series);
-  const margin = Math.max((dataMax - dataMin) * 0.5, 10);
-  const lo = Math.floor((dataMin - margin) / 10) * 10;
-  const hi = Math.ceil((dataMax + margin) / 10) * 10;
-  const span = Math.max(hi - lo, 1);
+  // 일별 변동이 1원 미만이라 10원 격자에 스냅하면 선이 평평해 보여요. 데이터 범위에 맞춰 자동 스케일해요.
+  const margin = Math.max((dataMax - dataMin) * 0.6, 0.5);
+  const lo = dataMin - margin;
+  const hi = dataMax + margin;
+  const span = Math.max(hi - lo, 0.01);
 
   const denom = Math.max(series.length - 1, 1);
   const xAt = (index: number) => padL + (index * plotW) / denom;
@@ -212,8 +389,9 @@ function TrendChart({ series, labels }: { series: number[]; labels: string[] }) 
 
   const ticks = [hi, hi - span / 3, lo + span / 3, lo];
   const last = points[points.length - 1];
+  const fmt1 = (value: number) => value.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-  const bubbleW = 54;
+  const bubbleW = 58;
   const bubbleH = 22;
   const bubbleX = Math.min(Math.max(last.x - bubbleW / 2, padL), width - bubbleW - 2);
   const bubbleY = Math.max(last.y - bubbleH - 8, 0);
@@ -227,7 +405,7 @@ function TrendChart({ series, labels }: { series: number[]; labels: string[] }) 
             <g key={i}>
               <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#F2F4F6" strokeWidth={1} />
               <text x={padL - 8} y={y + 3} textAnchor="end" fontSize={10} fill="#B0B8C1">
-                {Math.round(tick).toLocaleString("ko-KR")}
+                {fmt1(tick)}
               </text>
             </g>
           );
@@ -255,7 +433,7 @@ function TrendChart({ series, labels }: { series: number[]; labels: string[] }) 
           fontWeight={700}
           fill="#3182F6"
         >
-          {last.value.toLocaleString("ko-KR")}
+          {fmt1(last.value)}
         </text>
 
         {labels.map((label, i) => (
@@ -313,40 +491,46 @@ function StateMessage({
   );
 }
 
-function RegionSection({ regions }: { regions: RegionPrice[] }) {
+function RegionSection({ regions, onSelect }: { regions: RegionPrice[]; onSelect: (name: string) => void }) {
   return (
     <div style={{ padding: "24px 20px 0" }}>
       <div style={{ fontSize: 16, fontWeight: 700, color: "#191F28", marginBottom: 4 }}>지역별 평균 가격</div>
       <div>
         {regions.map((region) => (
-          <RegionRow key={region.name} region={region} />
+          <RegionRow key={region.name} region={region} onClick={() => onSelect(region.name)} />
         ))}
       </div>
     </div>
   );
 }
 
-function RegionRow({ region }: { region: RegionPrice }) {
+function RegionRow({ region, onClick }: { region: RegionPrice; onClick: () => void }) {
   const down = region.diff <= 0;
   const diffColor = down ? DOWN_COLOR : UP_COLOR;
 
   return (
-    <div
+    <button
+      type="button"
+      onClick={onClick}
       style={{
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
+        width: "100%",
+        border: "none",
+        background: "transparent",
         padding: "14px 0",
         borderBottom: "1px solid #F2F4F6",
+        cursor: "pointer",
       }}
     >
       <span style={{ fontSize: 15, fontWeight: 600, color: "#333D4B" }}>{region.name}</span>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ fontSize: 16, fontWeight: 700, color: "#191F28" }}>{formatPrice(region.price)}</span>
-        <span style={{ fontSize: 13, fontWeight: 600, color: diffColor, minWidth: 52, textAlign: "right" }}>
-          {down ? "▼" : "▲"} {Math.abs(region.diff).toLocaleString("ko-KR")}원
+        <span style={{ fontSize: 16, fontWeight: 700, color: "#191F28" }}>{formatAvgPrice(region.price)}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: diffColor, minWidth: 56, textAlign: "right" }}>
+          {down ? "▼" : "▲"} {formatDiff(region.diff)}원
         </span>
       </div>
-    </div>
+    </button>
   );
 }
