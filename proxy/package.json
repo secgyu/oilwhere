@@ -4,8 +4,8 @@
   "private": true,
   "description": "오피넷 Open API용 Cloudflare Workers 프록시 (CORS 우회 + API 키 보호)",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
   },
   "dependencies": {
     "proj4": "^2.19.10"

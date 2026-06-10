@@ -1,9 +1,10 @@
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { LatLng } from "../lib/coords";
 import type { Station } from "../types";
+import { loadNaverMaps } from "../lib/naverMap";
+
+const CLIENT_ID = import.meta.env.VITE_NAVER_MAP_CLIENT_ID as string | undefined;
 
 interface StationMapProps {
   center: LatLng;
@@ -17,16 +18,11 @@ interface StationMapProps {
   onSelectStation?: (stationId: string) => void;
 }
 
-function currentLocationIcon(): L.DivIcon {
-  return L.divIcon({
-    className: "",
-    html: `<div style="width:18px;height:18px;border-radius:50%;background:#3182F6;border:3px solid #fff;box-shadow:0 0 0 2px rgba(49,130,246,0.4)"></div>`,
-    iconSize: [18, 18],
-    iconAnchor: [9, 9],
-  });
+function currentLocationHtml(): string {
+  return `<div style="transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#3182F6;border:3px solid #fff;box-shadow:0 0 0 2px rgba(49,130,246,0.4)"></div>`;
 }
 
-function priceIcon(station: Station, cheapest: boolean, highlighted: boolean): L.DivIcon {
+function priceHtml(station: Station, cheapest: boolean, highlighted: boolean): string {
   const accent = cheapest ? "#0DAA5A" : "#FFFFFF";
   const textColor = cheapest ? "#FFFFFF" : "#191F28";
   const badge = cheapest
@@ -34,32 +30,27 @@ function priceIcon(station: Station, cheapest: boolean, highlighted: boolean): L
     : "";
   const ring = highlighted ? "border:2px solid #3182F6;" : "";
 
-  return L.divIcon({
-    className: "",
-    html: `<div style="transform: translate(-50%, -100%); display:flex; flex-direction:column; align-items:center;">
-      <div style="
-        white-space:nowrap;
-        background:${accent};
-        color:${textColor};
-        font-size:13px;
-        font-weight:800;
-        padding:5px 10px;
-        border-radius:14px;
-        box-shadow:0 2px 8px rgba(0,0,0,0.18);
-        text-align:center;
-        ${ring}
-      ">${badge}${station.price.toLocaleString("ko-KR")}</div>
-      <div style="
-        width:0;height:0;
-        border-left:5px solid transparent;
-        border-right:5px solid transparent;
-        border-top:7px solid ${accent};
-        margin-top:-1px;
-      "></div>
-    </div>`,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  });
+  return `<div style="transform: translate(-50%, -100%); display:flex; flex-direction:column; align-items:center;">
+    <div style="
+      white-space:nowrap;
+      background:${accent};
+      color:${textColor};
+      font-size:13px;
+      font-weight:800;
+      padding:5px 10px;
+      border-radius:14px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.18);
+      text-align:center;
+      ${ring}
+    ">${badge}${station.price.toLocaleString("ko-KR")}</div>
+    <div style="
+      width:0;height:0;
+      border-left:5px solid transparent;
+      border-right:5px solid transparent;
+      border-top:7px solid ${accent};
+      margin-top:-1px;
+    "></div>
+  </div>`;
 }
 
 export function StationMap({
@@ -71,67 +62,107 @@ export function StationMap({
   onSelectStation,
 }: StationMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const markersRef = useRef<L.Layer[]>([]);
+  const mapRef = useRef<naver.maps.Map | null>(null);
+  const markersRef = useRef<naver.maps.Marker[]>([]);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (containerRef.current == null || mapRef.current != null) return;
+    if (!CLIENT_ID) {
+      setError("네이버 지도 키(VITE_NAVER_MAP_CLIENT_ID)가 설정되지 않았어요.");
+      return;
+    }
 
-    const map = L.map(containerRef.current, {
-      center: [center.lat, center.lng],
-      zoom: 14,
-      attributionControl: true,
-      zoomControl: false,
-    });
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: "&copy; OpenStreetMap",
-    }).addTo(map);
-    mapRef.current = map;
-
-    // 컨테이너가 100% 높이로 렌더된 직후 타일 크기를 재계산해요.
-    const resizeTimer = window.setTimeout(() => map.invalidateSize(), 0);
+    let cancelled = false;
+    loadNaverMaps(CLIENT_ID)
+      .then((maps) => {
+        if (cancelled || containerRef.current == null || mapRef.current != null) return;
+        mapRef.current = new maps.Map(containerRef.current, {
+          center: new maps.LatLng(center.lat, center.lng),
+          zoom: 14,
+          zoomControl: false,
+        });
+        setReady(true);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : "지도를 불러오지 못했어요.");
+      });
 
     return () => {
-      window.clearTimeout(resizeTimer);
-      map.remove();
-      mapRef.current = null;
+      cancelled = true;
     };
-  }, [center.lat, center.lng]);
+    // 최초 1회만 초기화해요. center 변경은 아래 마커 effect에서 반영돼요.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
+    const maps = window.naver?.maps;
     const map = mapRef.current;
-    if (map == null) return;
+    if (!ready || maps == null || map == null) return;
 
-    markersRef.current.forEach((marker) => marker.remove());
+    markersRef.current.forEach((marker) => marker.setMap(null));
     markersRef.current = [];
 
-    const currentMarker = L.marker([center.lat, center.lng], {
-      icon: currentLocationIcon(),
-      interactive: false,
-    }).addTo(map);
+    const here = new maps.LatLng(center.lat, center.lng);
+    const bounds = new maps.LatLngBounds(here, here);
+
+    const currentMarker = new maps.Marker({
+      position: here,
+      map,
+      icon: { content: currentLocationHtml(), anchor: new maps.Point(0, 0) },
+      clickable: false,
+      zIndex: 50,
+    });
     markersRef.current.push(currentMarker);
 
-    const bounds = L.latLngBounds([[center.lat, center.lng]]);
-
     stations.forEach((station) => {
-      const marker = L.marker([station.position.lat, station.position.lng], {
-        icon: priceIcon(station, station.id === cheapestId, station.id === highlightId),
+      const position = new maps.LatLng(station.position.lat, station.position.lng);
+      const marker = new maps.Marker({
+        position,
+        map,
         title: station.name,
-      }).addTo(map);
+        icon: {
+          content: priceHtml(station, station.id === cheapestId, station.id === highlightId),
+          anchor: new maps.Point(0, 0),
+        },
+      });
       if (onSelectStation != null) {
-        marker.on("click", () => onSelectStation(station.id));
+        maps.Event.addListener(marker, "click", () => onSelectStation(station.id));
       }
       markersRef.current.push(marker);
-      bounds.extend([station.position.lat, station.position.lng]);
+      bounds.extend(position);
     });
 
     if (stations.length > 0) {
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      map.fitBounds(bounds, { top: 60, right: 40, bottom: 60, left: 40 });
     } else {
-      map.setView([center.lat, center.lng], 14);
+      map.setCenter(here);
+      map.setZoom(14);
     }
-  }, [center.lat, center.lng, stations, highlightId, cheapestId, onSelectStation]);
+  }, [ready, center.lat, center.lng, stations, highlightId, cheapestId, onSelectStation]);
+
+  if (error != null) {
+    return (
+      <div
+        style={{
+          width: "100%",
+          height,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
+          textAlign: "center",
+          color: "#8B95A1",
+          fontSize: 13,
+          lineHeight: 1.5,
+          background: "#F2F4F6",
+        }}
+        aria-label="지도 오류"
+      >
+        {error}
+      </div>
+    );
+  }
 
   return <div ref={containerRef} style={{ width: "100%", height, zIndex: 0 }} aria-label="주유소 지도" />;
 }

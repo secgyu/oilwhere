@@ -1,21 +1,8 @@
 import { katecToLatLng, type LatLng } from "../lib/coords";
 import type { FuelCode } from "../config/fuels";
-import { getMockStationDetail, getMockStations } from "./mockStations";
 import type { Station, StationDetail } from "../types";
 
 const PROXY_URL = import.meta.env.VITE_OPINET_PROXY_URL as string | undefined;
-
-/**
- * 목업 모드 여부.
- * - VITE_USE_MOCK_DATA="true" 이거나
- * - 프록시 주소(VITE_OPINET_PROXY_URL)가 아직 없으면(키 미발급 단계) 자동으로 목업을 사용해요.
- */
-const USE_MOCK = import.meta.env.VITE_USE_MOCK_DATA === "true" || !PROXY_URL;
-
-/** 목업에서 네트워크 지연을 흉내 내요. */
-function delay<T>(value: T, ms = 350): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(value), ms));
-}
 
 export type SortKey = "price" | "distance";
 
@@ -45,6 +32,9 @@ interface AroundRow {
   POLL_DIV_CD?: string;
   PRICE?: number | string;
   DISTANCE?: number | string;
+  // 오피넷 aroundAll.do 응답은 끝에 D가 없는 GIS_X_COOR 형태를 써요.
+  GIS_X_COOR?: number | string;
+  GIS_Y_COOR?: number | string;
   GIS_X_COORD?: number | string;
   GIS_Y_COORD?: number | string;
   SELF_GUBUN_CD?: string;
@@ -76,10 +66,6 @@ export async function fetchNearbyStations(params: {
 }): Promise<Station[]> {
   const { location, fuel, sort, radius = 5000 } = params;
 
-  if (USE_MOCK) {
-    return delay(getMockStations(location, fuel, sort));
-  }
-
   const query = new URLSearchParams({
     lat: String(location.lat),
     lng: String(location.lng),
@@ -94,8 +80,8 @@ export async function fetchNearbyStations(params: {
   return rows
     .filter((row) => row.UNI_ID != null)
     .map((row) => {
-      const x = toNumber(row.GIS_X_COORD);
-      const y = toNumber(row.GIS_Y_COORD);
+      const x = toNumber(row.GIS_X_COOR ?? row.GIS_X_COORD);
+      const y = toNumber(row.GIS_Y_COOR ?? row.GIS_Y_COORD);
       return {
         id: String(row.UNI_ID),
         name: row.OS_NM ?? "이름 없음",
@@ -112,6 +98,8 @@ export async function fetchNearbyStations(params: {
 interface DetailRow {
   UNI_ID?: string;
   OS_NM?: string;
+  // detailById.do는 POLL_DIV_CO(끝 글자 O), 좌표는 GIS_X_COOR 형태를 써요.
+  POLL_DIV_CO?: string;
   POLL_DIV_CD?: string;
   VAN_ADR?: string;
   NEW_ADR?: string;
@@ -120,6 +108,8 @@ interface DetailRow {
   CAR_WASH_YN?: string;
   MAINT_YN?: string;
   CVS_YN?: string;
+  GIS_X_COOR?: number | string;
+  GIS_Y_COOR?: number | string;
   GIS_X_COORD?: number | string;
   GIS_Y_COORD?: number | string;
   OIL_PRICE?: { PRODCD?: string; PRICE?: number | string }[];
@@ -127,10 +117,6 @@ interface DetailRow {
 
 /** 주유소 상세 정보를 조회해요. */
 export async function fetchStationDetail(id: string): Promise<StationDetail> {
-  if (USE_MOCK) {
-    return delay(getMockStationDetail(id));
-  }
-
   const data = await getJson<OpinetEnvelope<DetailRow>>(`/api/detail?id=${encodeURIComponent(id)}`);
   const row = data.RESULT?.OIL?.[0];
   if (row == null) {
@@ -142,13 +128,13 @@ export async function fetchStationDetail(id: string): Promise<StationDetail> {
     if (item.PRODCD) prices[item.PRODCD] = toNumber(item.PRICE);
   }
 
-  const x = toNumber(row.GIS_X_COORD);
-  const y = toNumber(row.GIS_Y_COORD);
+  const x = toNumber(row.GIS_X_COOR ?? row.GIS_X_COORD);
+  const y = toNumber(row.GIS_Y_COOR ?? row.GIS_Y_COORD);
 
   return {
     id: String(row.UNI_ID ?? id),
     name: row.OS_NM ?? "이름 없음",
-    brandCode: row.POLL_DIV_CD ?? "ETC",
+    brandCode: row.POLL_DIV_CO ?? row.POLL_DIV_CD ?? "ETC",
     address: row.NEW_ADR || row.VAN_ADR || "주소 정보 없음",
     tel: row.TEL ?? "",
     isSelf: row.SELF_YN === "Y",
