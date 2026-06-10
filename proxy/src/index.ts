@@ -144,6 +144,24 @@ export default {
         return await forwardToOpinet("detailById.do", { id }, env, cors);
       }
 
+      // 최근 7일 일별 전국 평균가 (유가추이 그래프용)
+      if (pathname === "/api/price-recent") {
+        const prodcd = searchParams.get("prodcd") ?? "B027";
+        if (!VALID_PRODCD.has(prodcd)) {
+          return json({ error: "지원하지 않는 유종코드예요." }, 400, cors);
+        }
+        return await forwardToOpinet("avgRecentPrice.do", { prodcd }, env, cors);
+      }
+
+      // 시도별 평균가 (지역별 평균 가격 목록용)
+      if (pathname === "/api/price-sido") {
+        const prodcd = searchParams.get("prodcd") ?? "B027";
+        if (!VALID_PRODCD.has(prodcd)) {
+          return json({ error: "지원하지 않는 유종코드예요." }, 400, cors);
+        }
+        return await forwardToOpinet("avgSidoPrice.do", { prodcd }, env, cors);
+      }
+
       return json({ error: "알 수 없는 경로예요." }, 404, cors);
     } catch (error) {
       return json({ error: "프록시 처리 중 오류가 발생했어요.", detail: String(error) }, 500, cors);

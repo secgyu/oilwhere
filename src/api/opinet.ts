@@ -95,6 +95,70 @@ export async function fetchNearbyStations(params: {
     .filter((station) => station.price > 0);
 }
 
+export interface PriceTrendPoint {
+  /** YYYYMMDD */
+  date: string;
+  price: number;
+}
+
+export interface RegionPrice {
+  name: string;
+  price: number;
+  /** 전일 대비 변동 (음수면 하락) */
+  diff: number;
+}
+
+export interface PriceTrend {
+  /** 최근 7일 일별 전국 평균가 (오름차순) */
+  series: PriceTrendPoint[];
+  /** 전국 평균가 (가장 최근일) */
+  avgPrice: number;
+  /** 7일 전 대비 변동 (음수면 하락) */
+  weeklyDiff: number;
+  /** 시도별 평균가 (전국 제외) */
+  regions: RegionPrice[];
+}
+
+interface RecentRow {
+  DATE?: string;
+  PRODCD?: string;
+  PRICE?: number | string;
+}
+
+interface SidoRow {
+  SIDOCD?: string;
+  SIDONM?: string;
+  PRICE?: number | string;
+  DIFF?: number | string;
+}
+
+/** 유가추이(최근 7일 전국 평균 + 시도별 평균)를 조회해요. */
+export async function fetchPriceTrend(prodcd: FuelCode): Promise<PriceTrend> {
+  const [recent, sido] = await Promise.all([
+    getJson<OpinetEnvelope<RecentRow>>(`/api/price-recent?prodcd=${prodcd}`),
+    getJson<OpinetEnvelope<SidoRow>>(`/api/price-sido?prodcd=${prodcd}`),
+  ]);
+
+  const series = (recent.RESULT?.OIL ?? [])
+    .filter((row) => row.DATE != null)
+    .map((row) => ({ date: String(row.DATE), price: Math.round(toNumber(row.PRICE)) }))
+    .filter((point) => point.price > 0);
+
+  const avgPrice = series.length > 0 ? series[series.length - 1].price : 0;
+  const weeklyDiff = series.length >= 2 ? series[series.length - 1].price - series[0].price : 0;
+
+  const regions = (sido.RESULT?.OIL ?? [])
+    .filter((row) => row.SIDOCD != null && row.SIDOCD !== "00")
+    .map((row) => ({
+      name: row.SIDONM ?? "",
+      price: Math.round(toNumber(row.PRICE)),
+      diff: Math.round(toNumber(row.DIFF) * 10) / 10,
+    }))
+    .filter((region) => region.price > 0);
+
+  return { series, avgPrice, weeklyDiff, regions };
+}
+
 interface DetailRow {
   UNI_ID?: string;
   OS_NM?: string;
