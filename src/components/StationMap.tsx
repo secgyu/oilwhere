@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LatLng } from "../lib/coords";
 import type { Station } from "../types";
 import { loadNaverMaps } from "../lib/naverMap";
+import { RefreshIcon } from "./icons";
 
 const CLIENT_ID = import.meta.env.VITE_NAVER_MAP_CLIENT_ID as string | undefined;
 
@@ -16,6 +17,14 @@ interface StationMapProps {
   /** 지도 높이. 숫자는 px, 문자열은 CSS 값으로 사용해요. (예: "100%") */
   height?: number | string;
   onSelectStation?: (stationId: string) => void;
+  /** 파란 점으로 표시할 실제 사용자 위치. 없으면 center를 써요. */
+  userLocation?: LatLng | null;
+  /** 제공하면 지도를 드래그했을 때 "이 지역에서 재검색" 버튼이 떠요. 누르면 현재 지도 중심을 넘겨요. */
+  onSearchHere?: (center: LatLng) => void;
+  /** 재검색 버튼 세로 위치(px). 홈 상단 칩에 가리지 않게 조정해요. */
+  searchButtonOffsetTop?: number;
+  /** 값이 바뀌면 사용자 위치로 지도를 다시 맞춰요. (헤더 '현재 위치' 재요청 등) */
+  recenterSignal?: number;
 }
 
 function currentLocationHtml(): string {
@@ -60,12 +69,21 @@ export function StationMap({
   cheapestId,
   height = 220,
   onSelectStation,
+  userLocation,
+  onSearchHere,
+  searchButtonOffsetTop = 16,
+  recenterSignal = 0,
 }: StationMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<naver.maps.Map | null>(null);
   const markersRef = useRef<naver.maps.Marker[]>([]);
+  // 사용자가 지도를 직접 움직였는지. true면 stations가 바뀌어도 지도를 자동으로 옮기지 않아요.
+  const userMovedRef = useRef(false);
   const [ready, setReady] = useState(false);
+  const [moved, setMoved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const dot = userLocation ?? center;
 
   useEffect(() => {
     if (!CLIENT_ID) {
@@ -95,6 +113,33 @@ export function StationMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 사용자가 지도를 드래그하면 "이 지역에서 재검색" 버튼을 띄워요.
+  useEffect(() => {
+    const maps = window.naver?.maps;
+    const map = mapRef.current;
+    if (!ready || maps == null || map == null || onSearchHere == null) return;
+
+    const listener = maps.Event.addListener(map, "dragend", () => {
+      userMovedRef.current = true;
+      setMoved(true);
+    });
+    return () => maps.Event.removeListener(listener);
+  }, [ready, onSearchHere]);
+
+  // recenterSignal이 바뀌면 사용자 위치로 지도를 되돌려요.
+  useEffect(() => {
+    const maps = window.naver?.maps;
+    const map = mapRef.current;
+    if (!ready || maps == null || map == null) return;
+
+    userMovedRef.current = false;
+    setMoved(false);
+    map.setCenter(new maps.LatLng(dot.lat, dot.lng));
+    map.setZoom(14);
+    // recenterSignal로만 트리거해요.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recenterSignal]);
+
   useEffect(() => {
     const maps = window.naver?.maps;
     const map = mapRef.current;
@@ -103,7 +148,7 @@ export function StationMap({
     markersRef.current.forEach((marker) => marker.setMap(null));
     markersRef.current = [];
 
-    const here = new maps.LatLng(center.lat, center.lng);
+    const here = new maps.LatLng(dot.lat, dot.lng);
     const bounds = new maps.LatLngBounds(here, here);
 
     const currentMarker = new maps.Marker({
@@ -133,13 +178,16 @@ export function StationMap({
       bounds.extend(position);
     });
 
+    // 사용자가 지도를 직접 움직였다면 보고 있는 화면을 유지해요. (자동 이동 금지)
+    if (userMovedRef.current) return;
+
     if (stations.length > 0) {
       map.fitBounds(bounds, { top: 60, right: 40, bottom: 60, left: 40 });
     } else {
       map.setCenter(here);
       map.setZoom(14);
     }
-  }, [ready, center.lat, center.lng, stations, highlightId, cheapestId, onSelectStation]);
+  }, [ready, dot.lat, dot.lng, stations, highlightId, cheapestId, onSelectStation]);
 
   if (error != null) {
     return (
@@ -164,5 +212,45 @@ export function StationMap({
     );
   }
 
-  return <div ref={containerRef} style={{ width: "100%", height, zIndex: 0 }} aria-label="주유소 지도" />;
+  const handleSearchHere = () => {
+    const map = mapRef.current;
+    if (map == null || onSearchHere == null) return;
+    const c = map.getCenter() as naver.maps.LatLng;
+    onSearchHere({ lat: c.lat(), lng: c.lng() });
+    setMoved(false);
+  };
+
+  return (
+    <div style={{ position: "relative", width: "100%", height }}>
+      <div ref={containerRef} style={{ width: "100%", height: "100%", zIndex: 0 }} aria-label="주유소 지도" />
+      {onSearchHere != null && moved && (
+        <button
+          type="button"
+          onClick={handleSearchHere}
+          style={{
+            position: "absolute",
+            top: searchButtonOffsetTop,
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 40,
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            border: "none",
+            borderRadius: 999,
+            background: "#FFFFFF",
+            color: "#3182F6",
+            fontSize: 14,
+            fontWeight: 700,
+            padding: "10px 16px",
+            boxShadow: "0 4px 14px rgba(0,0,0,0.2)",
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <RefreshIcon size={16} color="#3182F6" />이 지역에서 재검색
+        </button>
+      )}
+    </div>
+  );
 }

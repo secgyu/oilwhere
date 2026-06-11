@@ -32,12 +32,14 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
   const [fuel, setFuel] = useState<FuelCode>(initialFuel);
   const [sort, setSort] = useState<SortKey>("price");
   const [expanded, setExpanded] = useState(false);
+  const [searchCenter, setSearchCenter] = useState<LatLng | null>(null);
+  const [recenterSignal, setRecenterSignal] = useState(0);
 
   const location = useLocationSource();
-  // 오피넷은 국내 데이터만 있어요. GPS가 한국 밖(예: 시뮬레이터 기본 위치)이면 기본 좌표로 대체해요.
-  const center = location.coords != null && isInKorea(location.coords) ? location.coords : DEFAULT_CENTER;
+  const gpsCenter = location.coords != null && isInKorea(location.coords) ? location.coords : DEFAULT_CENTER;
+  const queryCenter = searchCenter ?? gpsCenter;
   const { stations, loading, errorMessage, reload } = useStations({
-    location: center,
+    location: queryCenter,
     fuel,
     sort,
   });
@@ -48,15 +50,22 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 현재 위치가 정해지면 홈 칩의 모든 유종을 미리 받아둬 칩 전환을 즉각적으로 만들어요.
+  // 검색 위치가 정해지면 홈 칩의 모든 유종을 미리 받아둬 칩 전환을 즉각적으로 만들어요.
   useEffect(() => {
     prefetchStations(
-      center,
+      queryCenter,
       HOME_FUELS.map((type) => type.code),
     );
-    // 좌표 값이 바뀔 때만 프리페치 (center 객체 참조 변화는 무시)
+    // 좌표 값이 바뀔 때만 프리페치 (객체 참조 변화는 무시)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [center.lat, center.lng]);
+  }, [queryCenter.lat, queryCenter.lng]);
+
+  const handleRelocate = () => {
+    // 지도와 검색 기준을 내 위치로 되돌려요.
+    setSearchCenter(null);
+    setRecenterSignal((signal) => signal + 1);
+    location.requestGps();
+  };
 
   const cheapest = useMemo(
     () =>
@@ -68,8 +77,8 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
   );
 
   const handleRefresh = () => {
-    // 현재 위치를 다시 잡고 주유소 목록을 새로 불러와요.
-    location.requestGps();
+    // 검색 위치(내 위치 또는 옮긴 지역)의 주유소 목록을 새로 불러와요.
+    if (searchCenter == null) location.requestGps();
     reload();
   };
 
@@ -79,16 +88,20 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
     >
       <div style={{ position: "absolute", inset: 0 }}>
         <StationMap
-          center={center}
+          center={gpsCenter}
+          userLocation={gpsCenter}
           stations={stations}
           cheapestId={cheapest?.id}
           height="100%"
           onSelectStation={onSelectStation}
+          onSearchHere={setSearchCenter}
+          searchButtonOffsetTop={124}
+          recenterSignal={recenterSignal}
         />
       </div>
 
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 50 }}>
-        <AppHeader locationLabel={location.label} onRelocate={() => location.requestGps()} onRefresh={handleRefresh} />
+        <AppHeader locationLabel={location.label} onRelocate={handleRelocate} onRefresh={handleRefresh} />
         <div style={{ padding: "4px 16px 12px" }}>
           <FuelChips value={fuel} onChange={setFuel} />
         </div>
@@ -97,7 +110,7 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
       <BottomSheet
         expanded={expanded}
         onToggle={() => setExpanded((prev) => !prev)}
-        title="내 주변 주유소"
+        title={searchCenter != null ? "이 지역 주유소" : "내 주변 주유소"}
         sort={sort}
         onChangeSort={setSort}
       >
