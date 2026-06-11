@@ -1,4 +1,7 @@
+import { useEffect } from "react";
+
 import type { LatLng } from "../lib/coords";
+import { setUserLocation } from "../lib/userLocation";
 import { useCurrentLocation, type LocationStatus } from "./useCurrentLocation";
 
 export interface LocationSource {
@@ -17,6 +20,11 @@ export interface LocationSource {
 export function useLocationSource(): LocationSource {
   const gps = useCurrentLocation();
   const label = gps.status === "granted" ? "현재 위치" : "위치 확인 중";
+
+  // 다른 화면(상세 등)에서 거리 계산에 쓸 수 있게 마지막 위치를 공유 저장소에 기록해요.
+  useEffect(() => {
+    setUserLocation(gps.location);
+  }, [gps.location]);
 
   return {
     coords: gps.location,

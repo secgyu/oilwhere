@@ -1,11 +1,15 @@
 import { Loader } from "@toss/tds-mobile";
+import { useState } from "react";
 
 import { ChevronLeftIcon, StarFilledIcon, StarIcon } from "../components/icons";
 import { StationMap } from "../components/StationMap";
 import { brandName, FUEL_TYPES } from "../config/fuels";
 import { useStationDetail } from "../hooks/useStationDetail";
+import { distanceInMeters, type LatLng } from "../lib/coords";
+import { callPhone, NAV_PROVIDERS, openNavigation } from "../lib/directions";
 import { favoritesStore, useIsFavorite } from "../lib/favorites";
-import { formatPrice } from "../lib/format";
+import { formatDistance, formatPrice } from "../lib/format";
+import { useUserLocation } from "../lib/userLocation";
 import type { Station, StationDetail } from "../types";
 
 interface StationDetailScreenProps {
@@ -109,6 +113,14 @@ function FavoriteButton({ stationId }: { stationId: string }) {
 }
 
 function DetailBody({ detail }: { detail: StationDetail }) {
+  const [directionsOpen, setDirectionsOpen] = useState(false);
+  const userLocation = useUserLocation();
+
+  const distanceText =
+    detail.position != null && userLocation != null
+      ? formatDistance(distanceInMeters(userLocation, detail.position))
+      : null;
+
   const mapStation: Station | null =
     detail.position != null
       ? {
@@ -125,7 +137,13 @@ function DetailBody({ detail }: { detail: StationDetail }) {
   return (
     <div>
       {detail.position != null && mapStation != null && (
-        <StationMap center={detail.position} stations={[mapStation]} highlightId={detail.id} height={200} />
+        <StationMap
+          center={detail.position}
+          stations={[mapStation]}
+          highlightId={detail.id}
+          height={200}
+          showCurrentLocation={false}
+        />
       )}
 
       <div style={{ padding: "20px" }}>
@@ -134,6 +152,26 @@ function DetailBody({ detail }: { detail: StationDetail }) {
           <span style={{ fontSize: 14, color: "#8B95A1" }}>{brandName(detail.brandCode)}</span>
           {detail.isSelf && <Tag>셀프</Tag>}
         </div>
+
+        {distanceText != null && (
+          <div
+            style={{
+              marginTop: 12,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              backgroundColor: "#F2F4F6",
+              borderRadius: 8,
+              padding: "8px 12px",
+              fontSize: 14,
+              fontWeight: 600,
+              color: "#4E5968",
+            }}
+          >
+            <PinDot />
+            현재 위치에서 약 {distanceText}
+          </div>
+        )}
 
         <Section title="유종별 가격">
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -152,7 +190,169 @@ function DetailBody({ detail }: { detail: StationDetail }) {
           <InfoRow label="편의시설" value={facilityText(detail)} />
         </Section>
       </div>
+
+      {/* 고정 액션바에 가리지 않도록 여백 (안전영역 포함) */}
+      <div style={{ height: "calc(96px + env(safe-area-inset-bottom))" }} />
+
+      <ActionBar
+        tel={detail.tel}
+        canNavigate={detail.position != null}
+        onCall={() => callPhone(detail.tel)}
+        onDirections={() => setDirectionsOpen(true)}
+      />
+
+      {directionsOpen && detail.position != null && (
+        <DirectionsSheet name={detail.name} position={detail.position} onClose={() => setDirectionsOpen(false)} />
+      )}
     </div>
+  );
+}
+
+function PinDot() {
+  return (
+    <span
+      style={{
+        width: 8,
+        height: 8,
+        borderRadius: "50%",
+        backgroundColor: "#3182F6",
+        boxShadow: "0 0 0 3px rgba(49,130,246,0.25)",
+        flexShrink: 0,
+      }}
+    />
+  );
+}
+
+function ActionBar({
+  tel,
+  canNavigate,
+  onCall,
+  onDirections,
+}: {
+  tel: string;
+  canNavigate: boolean;
+  onCall: () => void;
+  onDirections: () => void;
+}) {
+  const hasTel = tel.trim().length > 0;
+  return (
+    <div
+      style={{
+        position: "fixed",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 20,
+        display: "flex",
+        gap: 8,
+        padding: "12px 16px max(16px, calc(env(safe-area-inset-bottom) + 12px))",
+        backgroundColor: "#FFFFFF",
+        borderTop: "1px solid #F2F4F6",
+      }}
+    >
+      <button
+        type="button"
+        onClick={onCall}
+        disabled={!hasTel}
+        style={{
+          flex: 1,
+          border: "1px solid #E5E8EB",
+          borderRadius: 12,
+          backgroundColor: "#FFFFFF",
+          color: hasTel ? "#333D4B" : "#C4CCD4",
+          fontSize: 16,
+          fontWeight: 700,
+          padding: "14px 0",
+          cursor: hasTel ? "pointer" : "default",
+        }}
+      >
+        전화하기
+      </button>
+      <button
+        type="button"
+        onClick={onDirections}
+        disabled={!canNavigate}
+        style={{
+          flex: 1.6,
+          border: "none",
+          borderRadius: 12,
+          backgroundColor: canNavigate ? "#3182F6" : "#C4CCD4",
+          color: "#FFFFFF",
+          fontSize: 16,
+          fontWeight: 700,
+          padding: "14px 0",
+          cursor: canNavigate ? "pointer" : "default",
+        }}
+      >
+        길찾기
+      </button>
+    </div>
+  );
+}
+
+function DirectionsSheet({ name, position, onClose }: { name: string; position: LatLng; onClose: () => void }) {
+  return (
+    <>
+      <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 100, backgroundColor: "rgba(0,0,0,0.4)" }} />
+      <div
+        style={{
+          position: "fixed",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 101,
+          backgroundColor: "#FFFFFF",
+          borderTopLeftRadius: 20,
+          borderTopRightRadius: 20,
+          padding: "20px 16px calc(16px + env(safe-area-inset-bottom))",
+        }}
+      >
+        <div style={{ fontSize: 17, fontWeight: 700, color: "#191F28", marginBottom: 12, padding: "0 4px" }}>
+          어떤 앱으로 길을 안내할까요?
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {NAV_PROVIDERS.map((provider) => (
+            <button
+              key={provider.id}
+              type="button"
+              onClick={() => {
+                openNavigation(provider.id, name, position);
+                onClose();
+              }}
+              style={{
+                border: "1px solid #E5E8EB",
+                borderRadius: 12,
+                backgroundColor: "#FFFFFF",
+                color: "#191F28",
+                fontSize: 16,
+                fontWeight: 700,
+                padding: "16px 0",
+                cursor: "pointer",
+              }}
+            >
+              {provider.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={onClose}
+            style={{
+              marginTop: 4,
+              border: "none",
+              borderRadius: 12,
+              backgroundColor: "#F2F4F6",
+              color: "#4E5968",
+              fontSize: 16,
+              fontWeight: 700,
+              padding: "16px 0",
+              cursor: "pointer",
+            }}
+          >
+            취소
+          </button>
+        </div>
+      </div>
+    </>
   );
 }
 

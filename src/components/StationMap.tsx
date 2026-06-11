@@ -19,6 +19,8 @@ interface StationMapProps {
   onSelectStation?: (stationId: string) => void;
   /** 파란 점으로 표시할 실제 사용자 위치. 없으면 center를 써요. */
   userLocation?: LatLng | null;
+  /** 현재 위치(파란 점)를 표시할지. 상세 화면처럼 한 곳만 보여줄 땐 false로 꺼요. */
+  showCurrentLocation?: boolean;
   /** 제공하면 지도를 드래그했을 때 "이 지역에서 재검색" 버튼이 떠요. 누르면 현재 지도 중심을 넘겨요. */
   onSearchHere?: (center: LatLng) => void;
   /** 재검색 버튼 세로 위치(px). 홈 상단 칩에 가리지 않게 조정해요. */
@@ -70,6 +72,7 @@ export function StationMap({
   height = 220,
   onSelectStation,
   userLocation,
+  showCurrentLocation = true,
   onSearchHere,
   searchButtonOffsetTop = 16,
   recenterSignal = 0,
@@ -150,15 +153,19 @@ export function StationMap({
 
     const here = new maps.LatLng(dot.lat, dot.lng);
     const bounds = new maps.LatLngBounds(here, here);
+    const fitPoints: naver.maps.LatLng[] = [];
 
-    const currentMarker = new maps.Marker({
-      position: here,
-      map,
-      icon: { content: currentLocationHtml(), anchor: new maps.Point(0, 0) },
-      clickable: false,
-      zIndex: 50,
-    });
-    markersRef.current.push(currentMarker);
+    if (showCurrentLocation) {
+      const currentMarker = new maps.Marker({
+        position: here,
+        map,
+        icon: { content: currentLocationHtml(), anchor: new maps.Point(0, 0) },
+        clickable: false,
+        zIndex: 50,
+      });
+      markersRef.current.push(currentMarker);
+      fitPoints.push(here);
+    }
 
     stations.forEach((station) => {
       const position = new maps.LatLng(station.position.lat, station.position.lng);
@@ -176,18 +183,20 @@ export function StationMap({
       }
       markersRef.current.push(marker);
       bounds.extend(position);
+      fitPoints.push(position);
     });
 
     // 사용자가 지도를 직접 움직였다면 보고 있는 화면을 유지해요. (자동 이동 금지)
     if (userMovedRef.current) return;
 
-    if (stations.length > 0) {
+    if (fitPoints.length >= 2) {
       map.fitBounds(bounds, { top: 60, right: 40, bottom: 60, left: 40 });
     } else {
-      map.setCenter(here);
-      map.setZoom(14);
+      // 표시할 지점이 하나면 그 지점을 적당한 배율로 가운데에 둬요. (과도한 확대 방지)
+      map.setCenter(fitPoints[0] ?? here);
+      map.setZoom(15);
     }
-  }, [ready, dot.lat, dot.lng, stations, highlightId, cheapestId, onSelectStation]);
+  }, [ready, dot.lat, dot.lng, stations, highlightId, cheapestId, onSelectStation, showCurrentLocation]);
 
   if (error != null) {
     return (
