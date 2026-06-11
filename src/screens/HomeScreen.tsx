@@ -9,7 +9,7 @@ import { DEFAULT_FUEL, HOME_FUELS, type FuelCode } from "../config/fuels";
 import { carStore } from "../lib/car";
 import { isInKorea, type LatLng } from "../lib/coords";
 import { useLocationSource } from "../hooks/useLocationSource";
-import { prefetchStations, useStations } from "../hooks/useStations";
+import { useStations } from "../hooks/useStations";
 
 interface HomeScreenProps {
   onSelectStation: (stationId: string) => void;
@@ -49,16 +49,6 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
     // 최초 1회만 GPS 요청
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // 검색 위치가 정해지면 홈 칩의 모든 유종을 미리 받아둬 칩 전환을 즉각적으로 만들어요.
-  useEffect(() => {
-    prefetchStations(
-      queryCenter,
-      HOME_FUELS.map((type) => type.code),
-    );
-    // 좌표 값이 바뀔 때만 프리페치 (객체 참조 변화는 무시)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryCenter.lat, queryCenter.lng]);
 
   const handleRelocate = () => {
     // 지도와 검색 기준을 내 위치로 되돌려요.

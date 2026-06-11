@@ -48,13 +48,6 @@ async function loadStations(location: LatLng, fuel: FuelCode, force = false): Pr
   return request;
 }
 
-/** 현재 위치의 여러 유종을 백그라운드로 미리 받아둬요. (실패는 조용히 무시) */
-export function prefetchStations(location: LatLng, fuels: FuelCode[]): void {
-  for (const fuel of fuels) {
-    void loadStations(location, fuel).catch(() => undefined);
-  }
-}
-
 /** 위치/유종/정렬 기준에 맞춰 주변 주유소 목록을 조회해요. */
 export function useStations(params: { location: LatLng | null; fuel: FuelCode; sort: SortKey }): UseStationsResult {
   const { location, fuel, sort } = params;

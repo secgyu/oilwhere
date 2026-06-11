@@ -96,32 +96,34 @@ export function PriceTrendScreen() {
         )}
       </div>
 
-      {loading ? (
+      {trend != null && trend.series.length > 0 ? (
+        isNationwide ? (
+          <>
+            <div style={{ padding: "8px 20px 0" }}>
+              <PriceCard trend={trend} days={days} periodLabel={periodLabel} />
+            </div>
+            <RegionSection regions={trend.regions} onSelect={setRegion} />
+            <div style={{ padding: "16px 20px", fontSize: 12, color: "#B0B8C1" }}>
+              * 출처: 오피넷(한국석유공사). 지역별 변동은 전일 대비예요.
+            </div>
+          </>
+        ) : selectedRegion != null ? (
+          <div style={{ padding: "8px 20px 0" }}>
+            <RegionDetailCard region={selectedRegion} onShowNationwide={() => setRegion(ALL_REGION)} />
+          </div>
+        ) : (
+          <StateMessage actionLabel="전국 보기" onAction={() => setRegion(ALL_REGION)}>
+            선택한 지역 정보를 찾을 수 없어요.
+          </StateMessage>
+        )
+      ) : loading ? (
         <StateMessage>유가 정보를 불러오고 있어요…</StateMessage>
       ) : errorMessage != null ? (
         <StateMessage actionLabel="다시 시도" onAction={reload}>
           {errorMessage}
         </StateMessage>
-      ) : trend == null || trend.series.length === 0 ? (
-        <StateMessage>표시할 유가 정보가 없어요.</StateMessage>
-      ) : isNationwide ? (
-        <>
-          <div style={{ padding: "8px 20px 0" }}>
-            <PriceCard trend={trend} days={days} periodLabel={periodLabel} />
-          </div>
-          <RegionSection regions={trend.regions} onSelect={setRegion} />
-          <div style={{ padding: "16px 20px", fontSize: 12, color: "#B0B8C1" }}>
-            * 출처: 오피넷(한국석유공사). 지역별 변동은 전일 대비예요.
-          </div>
-        </>
-      ) : selectedRegion != null ? (
-        <div style={{ padding: "8px 20px 0" }}>
-          <RegionDetailCard region={selectedRegion} onShowNationwide={() => setRegion(ALL_REGION)} />
-        </div>
       ) : (
-        <StateMessage actionLabel="전국 보기" onAction={() => setRegion(ALL_REGION)}>
-          선택한 지역 정보를 찾을 수 없어요.
-        </StateMessage>
+        <StateMessage>표시할 유가 정보가 없어요.</StateMessage>
       )}
     </div>
   );
