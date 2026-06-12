@@ -8,6 +8,7 @@ import { ChevronDownIcon } from "../components/icons";
 import { DEFAULT_FUEL, HOME_FUELS, type FuelCode } from "../config/fuels";
 import { carStore } from "../lib/car";
 import { isInKorea, type LatLng } from "../lib/coords";
+import { getUserLocation } from "../lib/userLocation";
 import { useLocationSource } from "../hooks/useLocationSource";
 import { useStations } from "../hooks/useStations";
 
@@ -16,7 +17,13 @@ interface HomeScreenProps {
 }
 
 /** GPS를 아직 못 받았을 때 지도/검색 기준이 되는 기본 좌표 (서울 강남) */
-const DEFAULT_CENTER: LatLng = { lat: 37.5172, lng: 127.0473 };
+const SEOUL_CENTER: LatLng = { lat: 37.5172, lng: 127.0473 };
+
+/** GPS 확인 전 시작 좌표: 직전에 저장된 위치가 있으면 그걸, 없으면 서울을 써요. (리로드 시 서울로 튐 방지) */
+function fallbackCenter(): LatLng {
+  const last = getUserLocation();
+  return last != null && isInKorea(last) ? last : SEOUL_CENTER;
+}
 
 /** 하단 탭바 높이만큼 바텀시트를 띄워요. */
 const TAB_BAR_OFFSET = "calc(58px + env(safe-area-inset-bottom))";
@@ -42,7 +49,8 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
   const [recenterSignal, setRecenterSignal] = useState(0);
 
   const location = useLocationSource();
-  const gpsCenter = location.coords != null && isInKorea(location.coords) ? location.coords : DEFAULT_CENTER;
+  const [defaultCenter] = useState<LatLng>(fallbackCenter);
+  const gpsCenter = location.coords != null && isInKorea(location.coords) ? location.coords : defaultCenter;
   const queryCenter = searchCenter ?? gpsCenter;
   const { stations, loading, errorMessage, reload } = useStations({
     location: queryCenter,
