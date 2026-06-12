@@ -71,25 +71,40 @@ function parseNumber(value: unknown): number | null {
 }
 
 function pickCombinedKmL(item: Record<string, unknown>): number | null {
-  // 1순위: '복합' + 연비/효율 키
+  // 0순위: 공공데이터포털 자동차 표시연비 API의 복합(표시)연비 필드
+  const display = parseNumber(item.DISPLAY_EFF);
+  if (display != null && display > 0 && display < 1000) return display;
+
+  // 1순위: '복합/표시' + 연비/효율 키
   for (const [key, value] of Object.entries(item)) {
-    if (/복합/.test(key) && /(연비|효율|km)/i.test(key)) {
+    if (/(복합|표시|display)/i.test(key) && /(연비|효율|km|eff)/i.test(key)) {
       const n = parseNumber(value);
-      if (n != null && n > 0 && n < 100) return n;
+      if (n != null && n > 0 && n < 1000) return n;
     }
   }
   // 2순위: 연비/효율/comb/mileage 류 키 중 그럴듯한 값
   for (const [key, value] of Object.entries(item)) {
     if (/(복합|연비|효율|comb|mileage|fe_|fuel.?eco)/i.test(key)) {
       const n = parseNumber(value);
-      if (n != null && n > 0 && n < 100) return n;
+      if (n != null && n > 0 && n < 1000) return n;
     }
   }
   return null;
 }
 
-const MAKER_KEYS = [/제조/, /업체/, /수입/, /maker/i, /mnf/i, /company/i, /brand/i, /enterprise/i, /manufact/i];
-const MODEL_KEYS = [/모델/, /model/i, /car.?nm/i, /vhcl/i, /prdt/i];
+const MAKER_KEYS = [
+  /comp/i,
+  /제조/,
+  /업체/,
+  /수입/,
+  /maker/i,
+  /mnf/i,
+  /company/i,
+  /brand/i,
+  /enterprise/i,
+  /manufact/i,
+];
+const MODEL_KEYS = [/model/i, /모델/, /car.?nm/i, /vhcl/i, /prdt/i];
 
 function normalize(item: Record<string, unknown>): CarEfficiency | null {
   const model = pickByKey(item, MODEL_KEYS);

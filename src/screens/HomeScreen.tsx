@@ -21,6 +21,13 @@ const DEFAULT_CENTER: LatLng = { lat: 37.5172, lng: 127.0473 };
 /** 하단 탭바 높이만큼 바텀시트를 띄워요. */
 const TAB_BAR_OFFSET = "calc(58px + env(safe-area-inset-bottom))";
 
+/**
+ * 초기 진입 시 하단 시트(중간 높이 ~320px)와 상단 헤더/칩(~120px)이 지도를 가려서,
+ * 현위치를 화면 전체 중앙이 아닌 "보이는 영역" 중앙에 두기 위한 세로 보정값(px).
+ * (시트 320 + 탭바 58 - 상단 120) / 2 ≈ 130
+ */
+const MAP_CENTER_OFFSET_Y = 130;
+
 /** 등록한 차량 유종이 홈 칩에 있으면 그 유종을, 아니면 기본 유종을 시작값으로 써요. */
 function initialFuel(): FuelCode {
   const car = carStore.get();
@@ -92,6 +99,8 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
           onSearchHere={setSearchCenter}
           searchButtonOffsetTop={124}
           recenterSignal={recenterSignal}
+          fitMinZoom={15}
+          centerOffsetY={MAP_CENTER_OFFSET_Y}
         />
       </div>
 

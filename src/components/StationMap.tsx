@@ -27,6 +27,13 @@ interface StationMapProps {
   searchButtonOffsetTop?: number;
   /** 값이 바뀌면 사용자 위치로 지도를 다시 맞춰요. (헤더 '현재 위치' 재요청 등) */
   recenterSignal?: number;
+  /** fitBounds로 주변 주유소를 담을 때 이 줌보다 더 축소되지 않게 막아요. (현위치가 작게 보이는 문제 방지) */
+  fitMinZoom?: number;
+  /**
+   * 현위치를 맞출 때 지도 중심을 세로로 보정할 픽셀.
+   * 하단 시트가 지도를 가릴 때, 보이는 영역의 중앙에 현위치를 두기 위해 사용해요. (양수 = 점을 위로 올림)
+   */
+  centerOffsetY?: number;
 }
 
 function currentLocationHtml(): string {
@@ -76,6 +83,8 @@ export function StationMap({
   onSearchHere,
   searchButtonOffsetTop = 16,
   recenterSignal = 0,
+  fitMinZoom,
+  centerOffsetY = 0,
 }: StationMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<naver.maps.Map | null>(null);
@@ -100,7 +109,7 @@ export function StationMap({
         if (cancelled || containerRef.current == null || mapRef.current != null) return;
         mapRef.current = new maps.Map(containerRef.current, {
           center: new maps.LatLng(center.lat, center.lng),
-          zoom: 14,
+          zoom: 15,
           zoomControl: false,
         });
         setReady(true);
@@ -116,13 +125,14 @@ export function StationMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 사용자가 지도를 드래그하면 "이 지역에서 재검색" 버튼을 띄워요.
+  // 사용자가 손으로 지도를 움직이기 시작할 때만 "이 지역에서 재검색" 버튼을 띄워요.
+  // (fitBounds 등 프로그램적 이동은 dragstart를 발생시키지 않으므로 오작동하지 않아요.)
   useEffect(() => {
     const maps = window.naver?.maps;
     const map = mapRef.current;
     if (!ready || maps == null || map == null || onSearchHere == null) return;
 
-    const listener = maps.Event.addListener(map, "dragend", () => {
+    const listener = maps.Event.addListener(map, "dragstart", () => {
       userMovedRef.current = true;
       setMoved(true);
     });
@@ -138,7 +148,8 @@ export function StationMap({
     userMovedRef.current = false;
     setMoved(false);
     map.setCenter(new maps.LatLng(dot.lat, dot.lng));
-    map.setZoom(14);
+    map.setZoom(15);
+    if (centerOffsetY) map.panBy(new maps.Point(0, centerOffsetY));
     // recenterSignal로만 트리거해요.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recenterSignal]);
@@ -189,14 +200,30 @@ export function StationMap({
     // 사용자가 지도를 직접 움직였다면 보고 있는 화면을 유지해요. (자동 이동 금지)
     if (userMovedRef.current) return;
 
-    if (fitPoints.length >= 2) {
+    if (showCurrentLocation) {
+      // 홈: 현위치(파란 점)를 보이는 영역(시트 위) 중앙에 두고 보여줘요.
+      map.setCenter(here);
+      map.setZoom(fitMinZoom ?? 15);
+      if (centerOffsetY) map.panBy(new maps.Point(0, centerOffsetY));
+    } else if (fitPoints.length >= 2) {
       map.fitBounds(bounds, { top: 60, right: 40, bottom: 60, left: 40 });
     } else {
       // 표시할 지점이 하나면 그 지점을 적당한 배율로 가운데에 둬요. (과도한 확대 방지)
       map.setCenter(fitPoints[0] ?? here);
       map.setZoom(15);
     }
-  }, [ready, dot.lat, dot.lng, stations, highlightId, cheapestId, onSelectStation, showCurrentLocation]);
+  }, [
+    ready,
+    dot.lat,
+    dot.lng,
+    stations,
+    highlightId,
+    cheapestId,
+    onSelectStation,
+    showCurrentLocation,
+    fitMinZoom,
+    centerOffsetY,
+  ]);
 
   if (error != null) {
     return (
