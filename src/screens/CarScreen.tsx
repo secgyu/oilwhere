@@ -68,6 +68,26 @@ export function CarScreen() {
           <>
             <VehicleCard car={car} />
             <FuelPriceCard car={car} />
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm("등록한 차량을 삭제할까요?")) carStore.clear();
+              }}
+              style={{
+                marginTop: 4,
+                width: "100%",
+                border: "1px solid var(--border)",
+                borderRadius: 12,
+                background: "transparent",
+                color: "var(--danger)",
+                fontSize: 15,
+                fontWeight: 700,
+                padding: "13px 0",
+                cursor: "pointer",
+              }}
+            >
+              차량 제거
+            </button>
           </>
         )}
       </div>
