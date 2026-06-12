@@ -3,6 +3,7 @@ import { ArticlePage } from "./ArticlePage";
 import { EventPage } from "./EventPage";
 import { FaqPage } from "./FaqPage";
 import { NoticePage } from "./NoticePage";
+import { NotificationsPage } from "./NotificationsPage";
 import { SettingsPage } from "./SettingsPage";
 import { SupportPage } from "./SupportPage";
 import { MORE_TITLES, type MorePageKey } from "./types";
@@ -22,6 +23,7 @@ export function MoreSubPage({ page, onBack }: MoreSubPageProps) {
       }}
     >
       <SubHeader title={MORE_TITLES[page]} onBack={onBack} />
+      {page === "notifications" && <NotificationsPage />}
       {page === "notice" && <NoticePage />}
       {page === "event" && <EventPage />}
       {page === "faq" && <FaqPage />}

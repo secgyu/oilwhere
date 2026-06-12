@@ -61,10 +61,10 @@ export function MoreScreen() {
       >
         <span style={{ fontSize: 20, fontWeight: 700, color: "#191F28" }}>더보기</span>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <IconButton label="알림">
+          <IconButton label="알림" onClick={() => setPage("notifications")}>
             <BellIcon size={22} color="#4E5968" />
           </IconButton>
-          <IconButton label="설정">
+          <IconButton label="설정" onClick={() => setPage("settings")}>
             <SettingsIcon size={22} color="#4E5968" />
           </IconButton>
         </div>
@@ -91,11 +91,12 @@ export function MoreScreen() {
   );
 }
 
-function IconButton({ label, children }: { label: string; children: React.ReactNode }) {
+function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
       aria-label={label}
+      onClick={onClick}
       style={{ border: "none", background: "transparent", padding: 4, cursor: "pointer", display: "flex" }}
     >
       {children}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { SortKey } from "../api/opinet";
 import { AppHeader } from "../components/AppHeader";
@@ -31,7 +31,6 @@ function initialFuel(): FuelCode {
 export function HomeScreen({ onSelectStation }: HomeScreenProps) {
   const [fuel, setFuel] = useState<FuelCode>(initialFuel);
   const [sort, setSort] = useState<SortKey>("price");
-  const [expanded, setExpanded] = useState(false);
   const [searchCenter, setSearchCenter] = useState<LatLng | null>(null);
   const [recenterSignal, setRecenterSignal] = useState(0);
 
@@ -98,8 +97,6 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
       </div>
 
       <BottomSheet
-        expanded={expanded}
-        onToggle={() => setExpanded((prev) => !prev)}
         title={searchCenter != null ? "이 지역 주유소" : "내 주변 주유소"}
         sort={sort}
         onChangeSort={setSort}
@@ -130,15 +127,74 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
 }
 
 interface BottomSheetProps {
-  expanded: boolean;
-  onToggle: () => void;
   title: string;
   sort: SortKey;
   onChangeSort: (sort: SortKey) => void;
   children: React.ReactNode;
 }
 
-function BottomSheet({ expanded, onToggle, title, sort, onChangeSort, children }: BottomSheetProps) {
+/** 드래그로 시트를 올렸다(전체) / 중간 / 내렸다(지도만) 3단계로 붙여요. */
+function useSnapPoints() {
+  return useMemo(() => {
+    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+    return {
+      collapsed: 72, // 손잡이 + 제목만 살짝 보이고 지도가 거의 다 보여요.
+      mid: 320,
+      full: Math.round(vh * 0.72),
+    };
+  }, []);
+}
+
+function BottomSheet({ title, sort, onChangeSort, children }: BottomSheetProps) {
+  const snap = useSnapPoints();
+  const [height, setHeight] = useState(snap.mid);
+  const [dragging, setDragging] = useState(false);
+  const heightRef = useRef(snap.mid);
+  const dragRef = useRef<{ startY: number; startHeight: number; moved: number } | null>(null);
+
+  const applyHeight = (next: number) => {
+    const clamped = Math.max(snap.collapsed, Math.min(snap.full, next));
+    heightRef.current = clamped;
+    setHeight(clamped);
+  };
+
+  const snapToNearest = () => {
+    const points = [snap.collapsed, snap.mid, snap.full];
+    const nearest = points.reduce((best, point) =>
+      Math.abs(point - heightRef.current) < Math.abs(best - heightRef.current) ? point : best,
+    );
+    applyHeight(nearest);
+  };
+
+  const cycleSnap = () => {
+    const order = [snap.mid, snap.full, snap.collapsed];
+    const idx = order.findIndex((point) => Math.abs(point - heightRef.current) < 8);
+    applyHeight(order[(idx + 1) % order.length] ?? snap.mid);
+  };
+
+  const handlePointerDown = (event: React.PointerEvent) => {
+    dragRef.current = { startY: event.clientY, startHeight: heightRef.current, moved: 0 };
+    setDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent) => {
+    if (dragRef.current == null) return;
+    const delta = dragRef.current.startY - event.clientY; // 위로 끌면 양수
+    dragRef.current.moved = Math.max(dragRef.current.moved, Math.abs(delta));
+    applyHeight(dragRef.current.startHeight + delta);
+  };
+
+  const handlePointerUp = (event: React.PointerEvent) => {
+    if (dragRef.current == null) return;
+    const tapped = dragRef.current.moved < 6;
+    dragRef.current = null;
+    setDragging(false);
+    event.currentTarget.releasePointerCapture(event.pointerId);
+    if (tapped) cycleSnap();
+    else snapToNearest();
+  };
+
   return (
     <section
       style={{
@@ -151,38 +207,37 @@ function BottomSheet({ expanded, onToggle, title, sort, onChangeSort, children }
         borderTopLeftRadius: 20,
         borderTopRightRadius: 20,
         boxShadow: "0 -6px 24px rgba(0,0,0,0.12)",
-        height: expanded ? "62dvh" : 300,
-        transition: "height 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
+        height,
+        transition: dragging ? "none" : "height 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
         display: "flex",
         flexDirection: "column",
+        touchAction: "none",
       }}
     >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-label={expanded ? "목록 접기" : "목록 펼치기"}
-        style={{
-          border: "none",
-          background: "transparent",
-          padding: "10px 0 4px",
-          cursor: "pointer",
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
-        <span style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "#D1D6DB", display: "block" }} />
-      </button>
-
       <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "4px 20px 8px",
-        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        style={{ cursor: "grab", flexShrink: 0, touchAction: "none" }}
       >
-        <span style={{ fontSize: 18, fontWeight: 700, color: "#191F28" }}>{title}</span>
-        <SortToggle value={sort} onChange={onChangeSort} />
+        <div style={{ display: "flex", justifyContent: "center", padding: "10px 0 4px" }}>
+          <span style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "#D1D6DB", display: "block" }} />
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "4px 20px 8px",
+          }}
+        >
+          <span style={{ fontSize: 18, fontWeight: 700, color: "#191F28" }}>{title}</span>
+          <span onPointerDown={(event) => event.stopPropagation()}>
+            <SortToggle value={sort} onChange={onChangeSort} />
+          </span>
+        </div>
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 16px" }}>{children}</div>
