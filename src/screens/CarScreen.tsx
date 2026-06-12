@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { searchByMaker, searchByModel, type CarEfficiency } from "../api/carEfficiency";
+import { CAR_BRANDS, POPULAR_MODELS } from "../config/carPresets";
 import { FUEL_TYPES, fuelLabel, type FuelCode } from "../config/fuels";
 import { usePriceTrend } from "../hooks/usePriceTrend";
 import { carStore, useCarProfile, type CarProfile } from "../lib/car";
@@ -12,7 +14,7 @@ export function CarScreen() {
   const car = useCarProfile();
   const [editing, setEditing] = useState(false);
 
-  const showForm = car == null || editing;
+  const showEditor = car == null || editing;
 
   return (
     <div
@@ -47,14 +49,14 @@ export function CarScreen() {
               padding: 4,
             }}
           >
-            차량 관리
+            차량 변경
           </button>
         )}
       </header>
 
       <div style={{ padding: "8px 20px 0", display: "flex", flexDirection: "column", gap: 12 }}>
-        {showForm ? (
-          <CarForm
+        {showEditor ? (
+          <CarEditor
             initial={car}
             onSave={(profile) => {
               carStore.save(profile);
@@ -65,7 +67,7 @@ export function CarScreen() {
         ) : (
           <>
             <VehicleCard car={car} />
-            <FuelPriceCard fuel={car.fuel} />
+            <FuelPriceCard car={car} />
           </>
         )}
       </div>
@@ -102,11 +104,12 @@ function VehicleCard({ car }: { car: CarProfile }) {
       </div>
 
       <div style={{ marginTop: 14, fontSize: 30, fontWeight: 800, letterSpacing: 1 }}>
-        {car.plate || "차량 번호 미등록"}
+        {car.plate || car.model || "차량 미등록"}
       </div>
       <div style={{ marginTop: 4, fontSize: 14, color: "rgba(255,255,255,0.85)" }}>
-        {fuelLabel(car.fuel)}
-        {car.model ? ` · ${car.model}` : ""}
+        {[car.maker, car.model].filter(Boolean).join(" ") || fuelLabel(car.fuel)}
+        {car.maker || car.model ? ` · ${fuelLabel(car.fuel)}` : ""}
+        {car.efficiencyKmL != null ? ` · 복합 ${car.efficiencyKmL}km/L` : ""}
       </div>
 
       <div style={{ position: "absolute", right: 14, bottom: 12, opacity: 0.95 }}>
@@ -134,8 +137,10 @@ function CarIllustration() {
   );
 }
 
-function FuelPriceCard({ fuel }: { fuel: FuelCode }) {
-  const { trend, loading, errorMessage } = usePriceTrend(fuel);
+function FuelPriceCard({ car }: { car: CarProfile }) {
+  const { trend, loading, errorMessage } = usePriceTrend(car.fuel);
+  const avg = trend?.avgPrice ?? 0;
+  const eff = car.efficiencyKmL ?? null;
 
   return (
     <Card>
@@ -151,12 +156,14 @@ function FuelPriceCard({ fuel }: { fuel: FuelCode }) {
             padding: "3px 8px",
           }}
         >
-          {fuelLabel(fuel)}
+          {fuelLabel(car.fuel)}
         </span>
       </div>
 
       {loading ? (
-        <div style={{ padding: "20px 0", fontSize: 14, color: "var(--text-muted)", textAlign: "center" }}>불러오는 중…</div>
+        <div style={{ padding: "20px 0", fontSize: 14, color: "var(--text-muted)", textAlign: "center" }}>
+          불러오는 중…
+        </div>
       ) : errorMessage != null || trend == null || trend.series.length === 0 ? (
         <div style={{ padding: "20px 0", fontSize: 14, color: "var(--text-muted)", textAlign: "center" }}>
           평균가 정보를 불러오지 못했어요.
@@ -165,7 +172,7 @@ function FuelPriceCard({ fuel }: { fuel: FuelCode }) {
         <>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: 10 }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-              <span style={{ fontSize: 26, fontWeight: 800, color: "var(--text)" }}>{formatPrice(trend.avgPrice)}</span>
+              <span style={{ fontSize: 26, fontWeight: 800, color: "var(--text)" }}>{formatPrice(avg)}</span>
               <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>/ L</span>
             </div>
             <WeeklyDiff diff={trend.weeklyDiff} />
@@ -173,10 +180,45 @@ function FuelPriceCard({ fuel }: { fuel: FuelCode }) {
           <div style={{ marginTop: 12 }}>
             <Sparkline series={trend.series.map((point) => point.price)} />
           </div>
-          <div style={{ marginTop: 8, fontSize: 12, color: "var(--text-faint)" }}>전국 평균 · 최근 7일 · 출처 오피넷</div>
+          <div style={{ marginTop: 8, fontSize: 12, color: "var(--text-faint)" }}>
+            전국 평균 · 최근 7일 · 출처 오피넷
+          </div>
+
+          {eff != null && avg > 0 && <CostEstimate efficiencyKmL={eff} pricePerL={avg} />}
+          {eff == null && (
+            <div style={{ marginTop: 14, fontSize: 12, color: "var(--text-faint)", lineHeight: 1.5 }}>
+              차량을 검색해서 등록하면 공인연비로 주행 비용을 계산해드려요.
+            </div>
+          )}
         </>
       )}
     </Card>
+  );
+}
+
+function CostEstimate({ efficiencyKmL, pricePerL }: { efficiencyKmL: number; pricePerL: number }) {
+  const per100km = Math.round((100 / efficiencyKmL) * pricePerL);
+  const per10kWon = Math.round((10000 / pricePerL) * efficiencyKmL);
+
+  return (
+    <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--line)" }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text-strong)", marginBottom: 10 }}>
+        복합연비 {efficiencyKmL}km/L 기준 예상 비용
+      </div>
+      <div style={{ display: "flex", gap: 10 }}>
+        <StatBox label="100km 주행 비용" value={`${per100km.toLocaleString("ko-KR")}원`} />
+        <StatBox label="1만원 주행 거리" value={`${per10kWon.toLocaleString("ko-KR")}km`} />
+      </div>
+    </div>
+  );
+}
+
+function StatBox({ label, value }: { label: string; value: string }) {
+  return (
+    <div style={{ flex: 1, backgroundColor: "var(--fill)", borderRadius: 12, padding: "12px 14px" }}>
+      <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{label}</div>
+      <div style={{ marginTop: 4, fontSize: 18, fontWeight: 800, color: "var(--text)" }}>{value}</div>
+    </div>
   );
 }
 
@@ -213,17 +255,347 @@ function Sparkline({ series }: { series: number[] }) {
   return (
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden>
       <path d={path} fill="none" stroke="#3182F6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={last.x} cy={last.y} r={3} fill="#3182F6" stroke="#FFFFFF" strokeWidth={2} />
+      <circle cx={last.x} cy={last.y} r={3} fill="#3182F6" strokeWidth={2} style={{ stroke: "var(--surface)" }} />
     </svg>
   );
 }
 
-function CarForm({
+// ---------------------------------------------------------------------------
+// 차량 검색 · 등록
+// ---------------------------------------------------------------------------
+
+function CarEditor({
   initial,
   onSave,
   onCancel,
 }: {
   initial: CarProfile | null;
+  onSave: (profile: CarProfile) => void;
+  onCancel?: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<CarEfficiency[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<CarEfficiency | null>(null);
+  const [manual, setManual] = useState(false);
+
+  const runSearch = async (run: () => Promise<CarEfficiency[]>) => {
+    setLoading(true);
+    setError(null);
+    setResults(null);
+    try {
+      const list = await run();
+      setResults(list);
+      if (list.length === 0) setError("검색 결과가 없어요. 다른 키워드로 찾아보거나 직접 입력해 주세요.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "검색 중 오류가 발생했어요.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const searchModel = (model: string) => {
+    setQuery(model);
+    void runSearch(() => searchByModel(model));
+  };
+
+  if (picked != null) {
+    return <ConfirmCard car={picked} initial={initial} onBack={() => setPicked(null)} onSave={onSave} />;
+  }
+
+  if (manual) {
+    return <ManualCard initial={initial} onBack={() => setManual(false)} onSave={onSave} onCancel={onCancel} />;
+  }
+
+  return (
+    <Card>
+      <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text)" }}>내 차 설정</div>
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (query.trim()) void runSearch(() => searchByModel(query.trim()));
+        }}
+        style={{ marginTop: 14, display: "flex", gap: 8 }}
+      >
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="차량을 검색하세요 (예: 아반떼)"
+          style={{
+            flex: 1,
+            boxSizing: "border-box",
+            border: "1px solid var(--border)",
+            borderRadius: 12,
+            padding: "12px 14px",
+            fontSize: 15,
+            color: "var(--text)",
+            backgroundColor: "var(--surface)",
+            outline: "none",
+          }}
+        />
+        <button
+          type="submit"
+          style={{
+            border: "none",
+            borderRadius: 12,
+            backgroundColor: "var(--primary)",
+            color: "var(--on-accent)",
+            fontSize: 14,
+            fontWeight: 700,
+            padding: "0 16px",
+            cursor: "pointer",
+          }}
+        >
+          검색
+        </button>
+      </form>
+
+      <button
+        type="button"
+        onClick={() => setManual(true)}
+        style={{
+          marginTop: 8,
+          border: "none",
+          background: "transparent",
+          padding: 0,
+          fontSize: 13,
+          fontWeight: 600,
+          color: "var(--text-muted)",
+          cursor: "pointer",
+        }}
+      >
+        내 차가 목록에 없나요? 직접 입력
+      </button>
+
+      {loading ? (
+        <div style={{ padding: "28px 0", textAlign: "center", fontSize: 14, color: "var(--text-muted)" }}>
+          차량을 찾고 있어요…
+        </div>
+      ) : results != null ? (
+        <ResultList results={results} error={error} onPick={setPicked} />
+      ) : (
+        <>
+          <ChipSection title="인기 차량">
+            {POPULAR_MODELS.map((model) => (
+              <Chip key={model} label={model} onClick={() => searchModel(model)} />
+            ))}
+          </ChipSection>
+
+          <ChipSection title="브랜드별 찾기">
+            {CAR_BRANDS.map((brand) => (
+              <Chip
+                key={brand}
+                label={brand}
+                onClick={() => {
+                  setQuery("");
+                  void runSearch(() => searchByMaker(brand));
+                }}
+              />
+            ))}
+          </ChipSection>
+        </>
+      )}
+
+      {onCancel != null && (
+        <button
+          type="button"
+          onClick={onCancel}
+          style={{
+            marginTop: 18,
+            width: "100%",
+            border: "none",
+            borderRadius: 12,
+            backgroundColor: "var(--fill)",
+            color: "var(--text-sub)",
+            fontSize: 15,
+            fontWeight: 700,
+            padding: "13px 0",
+            cursor: "pointer",
+          }}
+        >
+          취소
+        </button>
+      )}
+    </Card>
+  );
+}
+
+function ResultList({
+  results,
+  error,
+  onPick,
+}: {
+  results: CarEfficiency[];
+  error: string | null;
+  onPick: (car: CarEfficiency) => void;
+}) {
+  if (results.length === 0) {
+    return (
+      <div
+        style={{ padding: "28px 0", textAlign: "center", fontSize: 14, color: "var(--text-muted)", lineHeight: 1.6 }}
+      >
+        {error ?? "검색 결과가 없어요."}
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ marginTop: 14 }}>
+      {results.map((car) => (
+        <button
+          key={car.id}
+          type="button"
+          onClick={() => onPick(car)}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+            width: "100%",
+            textAlign: "left",
+            border: "none",
+            background: "transparent",
+            padding: "14px 0",
+            borderBottom: "1px solid var(--line)",
+            cursor: "pointer",
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <div
+              style={{
+                fontSize: 15,
+                fontWeight: 700,
+                color: "var(--text)",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {car.model}
+            </div>
+            <div style={{ marginTop: 2, fontSize: 12, color: "var(--text-muted)" }}>
+              {[car.maker, car.fuelType].filter(Boolean).join(" · ") || "정보 없음"}
+            </div>
+          </div>
+          <span style={{ flexShrink: 0, fontSize: 13, fontWeight: 700, color: "var(--primary)" }}>
+            {car.combinedKmL != null ? `${car.combinedKmL}km/L` : "연비 정보 없음"}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ConfirmCard({
+  car,
+  initial,
+  onBack,
+  onSave,
+}: {
+  car: CarEfficiency;
+  initial: CarProfile | null;
+  onBack: () => void;
+  onSave: (profile: CarProfile) => void;
+}) {
+  const [fuel, setFuel] = useState<FuelCode>(car.fuel ?? initial?.fuel ?? "B027");
+  const [plate, setPlate] = useState(initial?.plate ?? "");
+
+  // 전기/수소차는 유가(원/L) 기반 계산이 의미가 없어 연비를 저장하지 않아요.
+  const efficiencyKmL = car.fuel != null && car.combinedKmL != null ? car.combinedKmL : undefined;
+
+  return (
+    <Card>
+      <button
+        type="button"
+        onClick={onBack}
+        style={{
+          border: "none",
+          background: "transparent",
+          padding: 0,
+          fontSize: 13,
+          fontWeight: 600,
+          color: "var(--text-muted)",
+          cursor: "pointer",
+        }}
+      >
+        ← 목록으로
+      </button>
+
+      <div style={{ marginTop: 12, fontSize: 18, fontWeight: 800, color: "var(--text)" }}>{car.model}</div>
+      <div style={{ marginTop: 4, fontSize: 13, color: "var(--text-muted)" }}>
+        {[car.maker, car.fuelType].filter(Boolean).join(" · ")}
+        {car.combinedKmL != null ? ` · 복합 ${car.combinedKmL}km/L` : ""}
+      </div>
+
+      {car.fuel == null && (
+        <div style={{ marginTop: 10, fontSize: 12, color: "var(--text-faint)", lineHeight: 1.5 }}>
+          전기·수소차는 유가 기반 비용 계산을 지원하지 않아요. 유종만 선택해 등록돼요.
+        </div>
+      )}
+
+      <FieldLabel>유종</FieldLabel>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {FUEL_TYPES.map((type) => {
+          const selected = type.code === fuel;
+          return (
+            <button
+              key={type.code}
+              type="button"
+              onClick={() => setFuel(type.code)}
+              style={{
+                border: selected ? "none" : "1px solid var(--border)",
+                borderRadius: 18,
+                padding: "8px 14px",
+                fontSize: 14,
+                fontWeight: 700,
+                cursor: "pointer",
+                color: selected ? "var(--on-accent)" : "var(--text-sub)",
+                backgroundColor: selected ? "var(--primary)" : "var(--surface)",
+              }}
+            >
+              {type.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <FieldLabel>차량 번호 (선택)</FieldLabel>
+      <TextInput value={plate} onChange={setPlate} placeholder="예: 12가 3456" />
+
+      <button
+        type="button"
+        onClick={() =>
+          onSave({ fuel, model: car.model, plate: plate.trim(), maker: car.maker || undefined, efficiencyKmL })
+        }
+        style={{
+          marginTop: 20,
+          width: "100%",
+          border: "none",
+          borderRadius: 12,
+          backgroundColor: "var(--primary)",
+          color: "var(--on-accent)",
+          fontSize: 15,
+          fontWeight: 700,
+          padding: "14px 0",
+          cursor: "pointer",
+        }}
+      >
+        이 차로 등록
+      </button>
+    </Card>
+  );
+}
+
+function ManualCard({
+  initial,
+  onBack,
+  onSave,
+  onCancel,
+}: {
+  initial: CarProfile | null;
+  onBack: () => void;
   onSave: (profile: CarProfile) => void;
   onCancel?: () => void;
 }) {
@@ -233,8 +605,25 @@ function CarForm({
 
   return (
     <Card>
-      <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text)" }}>
-        {initial == null ? "차량 등록" : "차량 정보 수정"}
+      <button
+        type="button"
+        onClick={onBack}
+        style={{
+          border: "none",
+          background: "transparent",
+          padding: 0,
+          fontSize: 13,
+          fontWeight: 600,
+          color: "var(--text-muted)",
+          cursor: "pointer",
+        }}
+      >
+        ← 검색으로
+      </button>
+
+      <div style={{ marginTop: 12, fontSize: 16, fontWeight: 700, color: "var(--text)" }}>직접 입력</div>
+      <div style={{ marginTop: 4, fontSize: 12, color: "var(--text-faint)", lineHeight: 1.5 }}>
+        직접 입력하면 연비 기반 비용 계산은 제공되지 않아요.
       </div>
 
       <FieldLabel>유종</FieldLabel>
@@ -275,18 +664,18 @@ function CarForm({
             type="button"
             onClick={onCancel}
             style={{
-            flex: 1,
-            border: "none",
-            borderRadius: 12,
-            backgroundColor: "var(--fill)",
-            color: "var(--text-sub)",
-            fontSize: 15,
-            fontWeight: 700,
-            padding: "13px 0",
-            cursor: "pointer",
-          }}
-        >
-          취소
+              flex: 1,
+              border: "none",
+              borderRadius: 12,
+              backgroundColor: "var(--fill)",
+              color: "var(--text-sub)",
+              fontSize: 15,
+              fontWeight: 700,
+              padding: "13px 0",
+              cursor: "pointer",
+            }}
+          >
+            취소
           </button>
         )}
         <button
@@ -311,9 +700,41 @@ function CarForm({
   );
 }
 
+function ChipSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div style={{ marginTop: 20 }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-strong)", marginBottom: 10 }}>{title}</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{children}</div>
+    </div>
+  );
+}
+
+function Chip({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        border: "1px solid var(--border)",
+        borderRadius: 18,
+        padding: "8px 14px",
+        fontSize: 14,
+        fontWeight: 600,
+        color: "var(--text-sub)",
+        backgroundColor: "var(--surface)",
+        cursor: "pointer",
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ marginTop: 18, marginBottom: 8, fontSize: 13, fontWeight: 600, color: "var(--text-muted)" }}>{children}</div>
+    <div style={{ marginTop: 18, marginBottom: 8, fontSize: 13, fontWeight: 600, color: "var(--text-muted)" }}>
+      {children}
+    </div>
   );
 }
 

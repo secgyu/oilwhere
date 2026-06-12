@@ -18,11 +18,14 @@ import proj4 from "proj4";
 export interface Env {
   /** 오피넷 Open API 키. `wrangler secret put OPINET_KEY`로 설정 */
   OPINET_KEY: string;
+  /** 공공데이터포털 자동차 표시연비 API 키(Decoding). `wrangler secret put CAREFF_KEY`로 설정 */
+  CAREFF_KEY?: string;
   /** 허용할 Origin 목록(쉼표 구분). 미설정 시 모든 Origin 허용 */
   ALLOWED_ORIGINS?: string;
 }
 
 const OPINET_BASE = "https://www.opinet.co.kr/api";
+const CAREFF_URL = "https://apis.data.go.kr/B553530/CAREFF/CAREFF_LIST";
 
 const WGS84 = "+proj=longlat +datum=WGS84 +no_defs";
 const KATEC =
@@ -99,13 +102,43 @@ export default {
       return json({ error: "GET만 지원해요." }, 405, cors);
     }
 
-    if (!env.OPINET_KEY) {
-      return json({ error: "서버에 OPINET_KEY가 설정되지 않았어요." }, 500, cors);
-    }
-
     const { pathname, searchParams } = new URL(request.url);
 
     try {
+      // 자동차 표시연비(공공데이터포털) - 오피넷 키와 무관하게 동작해요.
+      if (pathname === "/api/car-efficiency") {
+        if (!env.CAREFF_KEY) {
+          return json({ error: "서버에 CAREFF_KEY가 설정되지 않았어요." }, 500, cors);
+        }
+        const maker = (searchParams.get("maker") ?? "").trim();
+        const model = (searchParams.get("model") ?? "").trim();
+        if (!maker && !model) {
+          return json({ error: "maker 또는 model이 필요해요." }, 400, cors);
+        }
+
+        const url = new URL(CAREFF_URL);
+        url.searchParams.set("serviceKey", env.CAREFF_KEY);
+        url.searchParams.set("apiType", "json");
+        url.searchParams.set("pageNo", "1");
+        url.searchParams.set("numOfRows", "80");
+        if (maker) url.searchParams.set("q1", maker);
+        if (model) url.searchParams.set("q2", model);
+
+        const upstream = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+        const text = await upstream.text();
+        let data: unknown;
+        try {
+          data = JSON.parse(text.trim());
+        } catch {
+          return json({ error: "연비 API 응답을 해석하지 못했어요.", raw: text.slice(0, 300) }, 502, cors);
+        }
+        return json(data, 200, cors);
+      }
+
+      if (!env.OPINET_KEY) {
+        return json({ error: "서버에 OPINET_KEY가 설정되지 않았어요." }, 500, cors);
+      }
+
       if (pathname === "/api/around") {
         const lat = Number(searchParams.get("lat"));
         const lng = Number(searchParams.get("lng"));

@@ -14,6 +14,10 @@ export interface CarProfile {
   model: string;
   /** 차량 번호 (선택) */
   plate: string;
+  /** 제조사(브랜드)명 (선택) */
+  maker?: string;
+  /** 복합 공인연비 km/L (연비 API에서 가져온 값, 선택) */
+  efficiencyKmL?: number;
 }
 
 const STORAGE_KEY = "oilwhere.car.v1";
@@ -35,6 +39,11 @@ function readFromStorage(): CarProfile | null {
           fuel: fuel as FuelCode,
           model: typeof value.model === "string" ? value.model : "",
           plate: typeof value.plate === "string" ? value.plate : "",
+          maker: typeof value.maker === "string" ? value.maker : undefined,
+          efficiencyKmL:
+            typeof value.efficiencyKmL === "number" && Number.isFinite(value.efficiencyKmL)
+              ? value.efficiencyKmL
+              : undefined,
         };
       }
     }
