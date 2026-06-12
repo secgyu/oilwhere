@@ -4,9 +4,7 @@ import { setTheme, useTheme } from "../../lib/theme";
 
 export function SettingsPage() {
   const theme = useTheme();
-  const [push, setPush] = useState(true);
   const [location, setLocation] = useState(true);
-  const [marketing, setMarketing] = useState(false);
 
   return (
     <div style={{ padding: "8px 0" }}>
@@ -16,17 +14,6 @@ export function SettingsPage() {
           desc="어두운 테마로 화면을 표시해요"
           on={theme === "dark"}
           onChange={(next) => setTheme(next ? "dark" : "light")}
-          last
-        />
-      </SettingsGroup>
-
-      <SettingsGroup title="알림">
-        <ToggleRow label="푸시 알림" desc="가격 변동 소식을 받아요" on={push} onChange={setPush} />
-        <ToggleRow
-          label="마케팅 정보 수신"
-          desc="혜택·프로모션 알림을 받아요"
-          on={marketing}
-          onChange={setMarketing}
           last
         />
       </SettingsGroup>
