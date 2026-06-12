@@ -18,8 +18,8 @@ const TABS: TabItem[] = [
   { key: "more", label: "더보기", Icon: MoreIcon },
 ];
 
-const ACTIVE = "#3182F6";
-const INACTIVE = "#B0B8C1";
+const ACTIVE = "var(--primary)";
+const INACTIVE = "var(--text-faint)";
 
 interface BottomTabBarProps {
   active: TabKey;
@@ -37,8 +37,8 @@ export function BottomTabBar({ active, onChange }: BottomTabBarProps) {
         width: "100%",
         maxWidth: 480,
         display: "flex",
-        backgroundColor: "#FFFFFF",
-        borderTop: "1px solid #F2F4F6",
+        backgroundColor: "var(--surface)",
+        borderTop: "1px solid var(--line)",
         paddingBottom: "env(safe-area-inset-bottom)",
         zIndex: 100,
       }}

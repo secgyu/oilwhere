@@ -42,7 +42,7 @@ export function BrandLogo({ brandCode, size }: BrandLogoProps) {
         justifyContent: "center",
         overflow: "hidden",
         backgroundColor: showLogo ? "#FFFFFF" : brandColor(brandCode),
-        border: showLogo ? "1px solid #EDF0F2" : "none",
+        border: showLogo ? "1px solid var(--border)" : "none",
         color: "#FFFFFF",
       }}
     >

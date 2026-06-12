@@ -25,7 +25,7 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
         gap: 12,
         padding: "16px 4px",
         cursor: "pointer",
-        borderBottom: "1px solid #F2F4F6",
+        borderBottom: "1px solid var(--line)",
       }}
     >
       <BrandLogo brandCode={station.brandCode} size={40} />
@@ -35,7 +35,7 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
           style={{
             fontSize: 16,
             fontWeight: 700,
-            color: "#191F28",
+            color: "var(--text)",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -47,7 +47,7 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
           style={{
             marginTop: 3,
             fontSize: 13,
-            color: "#8B95A1",
+            color: "var(--text-muted)",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -75,7 +75,11 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
           flexShrink: 0,
         }}
       >
-        {favorited ? <StarFilledIcon size={22} color="#3182F6" /> : <StarIcon size={22} color="#C4CCD4" />}
+        {favorited ? (
+          <StarFilledIcon size={22} color="var(--primary)" />
+        ) : (
+          <StarIcon size={22} color="var(--icon-faint)" />
+        )}
       </button>
 
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
@@ -84,12 +88,14 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
             style={{
               fontSize: 18,
               fontWeight: 800,
-              color: isCheapest ? "#0DAA5A" : "#191F28",
+              color: isCheapest ? "var(--positive)" : "var(--text)",
             }}
           >
             {station.price.toLocaleString("ko-KR")}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: isCheapest ? "#0DAA5A" : "#4E5968" }}>원</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: isCheapest ? "var(--positive)" : "var(--text-sub)" }}>
+            원
+          </span>
         </div>
         <button
           type="button"
@@ -100,8 +106,8 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
           style={{
             border: "none",
             borderRadius: 8,
-            backgroundColor: "#3182F6",
-            color: "#FFFFFF",
+            backgroundColor: "var(--primary)",
+            color: "var(--on-accent)",
             fontSize: 13,
             fontWeight: 700,
             padding: "6px 14px",

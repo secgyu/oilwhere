@@ -5,8 +5,8 @@ import { usePriceTrend } from "../hooks/usePriceTrend";
 import { carStore, useCarProfile, type CarProfile } from "../lib/car";
 import { formatPrice } from "../lib/format";
 
-const DOWN_COLOR = "#0DAA5A";
-const UP_COLOR = "#F04452";
+const DOWN_COLOR = "var(--positive)";
+const UP_COLOR = "var(--danger)";
 
 export function CarScreen() {
   const car = useCarProfile();
@@ -18,7 +18,7 @@ export function CarScreen() {
     <div
       style={{
         minHeight: "100dvh",
-        backgroundColor: "#F7F8FA",
+        backgroundColor: "var(--bg)",
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
       }}
     >
@@ -29,10 +29,10 @@ export function CarScreen() {
           justifyContent: "space-between",
           height: 56,
           padding: "0 20px",
-          backgroundColor: "#F7F8FA",
+          backgroundColor: "var(--bg)",
         }}
       >
-        <span style={{ fontSize: 20, fontWeight: 700, color: "#191F28" }}>내 차</span>
+        <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>내 차</span>
         {car != null && !editing && (
           <button
             type="button"
@@ -42,7 +42,7 @@ export function CarScreen() {
               background: "transparent",
               fontSize: 15,
               fontWeight: 600,
-              color: "#3182F6",
+              color: "var(--primary)",
               cursor: "pointer",
               padding: 4,
             }}
@@ -140,13 +140,13 @@ function FuelPriceCard({ fuel }: { fuel: FuelCode }) {
   return (
     <Card>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#4E5968" }}>내 차 유종 평균가</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-sub)" }}>내 차 유종 평균가</span>
         <span
           style={{
             fontSize: 12,
             fontWeight: 700,
-            color: "#3182F6",
-            backgroundColor: "#E8F3FF",
+            color: "var(--primary)",
+            backgroundColor: "var(--primary-weak)",
             borderRadius: 6,
             padding: "3px 8px",
           }}
@@ -156,24 +156,24 @@ function FuelPriceCard({ fuel }: { fuel: FuelCode }) {
       </div>
 
       {loading ? (
-        <div style={{ padding: "20px 0", fontSize: 14, color: "#8B95A1", textAlign: "center" }}>불러오는 중…</div>
+        <div style={{ padding: "20px 0", fontSize: 14, color: "var(--text-muted)", textAlign: "center" }}>불러오는 중…</div>
       ) : errorMessage != null || trend == null || trend.series.length === 0 ? (
-        <div style={{ padding: "20px 0", fontSize: 14, color: "#8B95A1", textAlign: "center" }}>
+        <div style={{ padding: "20px 0", fontSize: 14, color: "var(--text-muted)", textAlign: "center" }}>
           평균가 정보를 불러오지 못했어요.
         </div>
       ) : (
         <>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: 10 }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-              <span style={{ fontSize: 26, fontWeight: 800, color: "#191F28" }}>{formatPrice(trend.avgPrice)}</span>
-              <span style={{ fontSize: 14, fontWeight: 600, color: "#8B95A1" }}>/ L</span>
+              <span style={{ fontSize: 26, fontWeight: 800, color: "var(--text)" }}>{formatPrice(trend.avgPrice)}</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>/ L</span>
             </div>
             <WeeklyDiff diff={trend.weeklyDiff} />
           </div>
           <div style={{ marginTop: 12 }}>
             <Sparkline series={trend.series.map((point) => point.price)} />
           </div>
-          <div style={{ marginTop: 8, fontSize: 12, color: "#B0B8C1" }}>전국 평균 · 최근 7일 · 출처 오피넷</div>
+          <div style={{ marginTop: 8, fontSize: 12, color: "var(--text-faint)" }}>전국 평균 · 최근 7일 · 출처 오피넷</div>
         </>
       )}
     </Card>
@@ -188,7 +188,7 @@ function WeeklyDiff({ diff }: { diff: number }) {
       <div style={{ fontSize: 15, fontWeight: 700, color }}>
         {down ? "▼" : "▲"} {Math.abs(diff).toLocaleString("ko-KR")}원
       </div>
-      <div style={{ fontSize: 12, color: "#8B95A1", marginTop: 2 }}>7일 전 대비</div>
+      <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>7일 전 대비</div>
     </div>
   );
 }
@@ -233,7 +233,7 @@ function CarForm({
 
   return (
     <Card>
-      <div style={{ fontSize: 16, fontWeight: 700, color: "#191F28" }}>
+      <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text)" }}>
         {initial == null ? "차량 등록" : "차량 정보 수정"}
       </div>
 
@@ -247,14 +247,14 @@ function CarForm({
               type="button"
               onClick={() => setFuel(type.code)}
               style={{
-                border: selected ? "none" : "1px solid #E5E8EB",
+                border: selected ? "none" : "1px solid var(--border)",
                 borderRadius: 18,
                 padding: "8px 14px",
                 fontSize: 14,
                 fontWeight: 700,
                 cursor: "pointer",
-                color: selected ? "#FFFFFF" : "#4E5968",
-                backgroundColor: selected ? "#3182F6" : "#FFFFFF",
+                color: selected ? "var(--on-accent)" : "var(--text-sub)",
+                backgroundColor: selected ? "var(--primary)" : "var(--surface)",
               }}
             >
               {type.label}
@@ -275,18 +275,18 @@ function CarForm({
             type="button"
             onClick={onCancel}
             style={{
-              flex: 1,
-              border: "none",
-              borderRadius: 12,
-              backgroundColor: "#F2F4F6",
-              color: "#4E5968",
-              fontSize: 15,
-              fontWeight: 700,
-              padding: "13px 0",
-              cursor: "pointer",
-            }}
-          >
-            취소
+            flex: 1,
+            border: "none",
+            borderRadius: 12,
+            backgroundColor: "var(--fill)",
+            color: "var(--text-sub)",
+            fontSize: 15,
+            fontWeight: 700,
+            padding: "13px 0",
+            cursor: "pointer",
+          }}
+        >
+          취소
           </button>
         )}
         <button
@@ -296,8 +296,8 @@ function CarForm({
             flex: 2,
             border: "none",
             borderRadius: 12,
-            backgroundColor: "#3182F6",
-            color: "#FFFFFF",
+            backgroundColor: "var(--primary)",
+            color: "var(--on-accent)",
             fontSize: 15,
             fontWeight: 700,
             padding: "13px 0",
@@ -313,7 +313,7 @@ function CarForm({
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ marginTop: 18, marginBottom: 8, fontSize: 13, fontWeight: 600, color: "#8B95A1" }}>{children}</div>
+    <div style={{ marginTop: 18, marginBottom: 8, fontSize: 13, fontWeight: 600, color: "var(--text-muted)" }}>{children}</div>
   );
 }
 
@@ -334,13 +334,13 @@ function TextInput({
       style={{
         width: "100%",
         boxSizing: "border-box",
-        border: "1px solid #E5E8EB",
+        border: "1px solid var(--border)",
         borderRadius: 12,
         padding: "13px 14px",
         fontSize: 15,
-        color: "#191F28",
+        color: "var(--text)",
         outline: "none",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--surface)",
       }}
     />
   );
@@ -350,7 +350,7 @@ function Card({ children }: { children: React.ReactNode }) {
   return (
     <div
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--surface)",
         borderRadius: 16,
         padding: "18px 18px",
         boxShadow: "0 1px 6px rgba(0,0,0,0.04)",

@@ -28,38 +28,6 @@ export const NOTICES: Notice[] = [
   },
 ];
 
-export interface EventItem {
-  id: string;
-  title: string;
-  period: string;
-  desc: string;
-  color: string;
-}
-
-export const EVENTS: EventItem[] = [
-  {
-    id: "e1",
-    title: "첫 즐겨찾기 등록하고 포인트 받기",
-    period: "2026.06.01 ~ 06.30",
-    desc: "주유소를 즐겨찾기에 처음 등록하면 토스포인트 500P를 드려요.",
-    color: "linear-gradient(135deg, #4593FC, #2272EB)",
-  },
-  {
-    id: "e2",
-    title: "최저가 주유소 인증 챌린지",
-    period: "2026.06.10 ~ 07.10",
-    desc: "내 주변 최저가 주유소에서 주유 인증하면 추첨을 통해 주유 상품권을 드려요.",
-    color: "linear-gradient(135deg, #21C997, #0DAA5A)",
-  },
-  {
-    id: "e3",
-    title: "친구 초대 이벤트",
-    period: "상시 진행",
-    desc: "친구를 초대하면 초대한 분과 초대받은 분 모두에게 혜택을 드려요.",
-    color: "linear-gradient(135deg, #FFB020, #FF8A00)",
-  },
-];
-
 export interface Faq {
   q: string;
   a: string;

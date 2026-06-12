@@ -2,11 +2,12 @@
   width: 100%;
   min-height: 100vh;
   box-sizing: border-box;
+  background-color: var(--bg);
 }
 
 @media (min-width: 481px) {
   #root {
-    background-color: #ffffff !important;
+    background-color: var(--surface) !important;
     max-width: 480px;
     margin: 0 auto;
   }

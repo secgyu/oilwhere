@@ -17,7 +17,7 @@ export function FavoritesScreen({ onSelectStation }: FavoritesScreenProps) {
     <div
       style={{
         minHeight: "100dvh",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--bg)",
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
       }}
     >
@@ -30,9 +30,9 @@ export function FavoritesScreen({ onSelectStation }: FavoritesScreenProps) {
           padding: "0 20px",
         }}
       >
-        <span style={{ fontSize: 20, fontWeight: 700, color: "#191F28" }}>즐겨찾기</span>
+        <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>즐겨찾기</span>
         {favoriteIds.length > 0 && (
-          <span style={{ fontSize: 14, fontWeight: 600, color: "#8B95A1" }}>{favoriteIds.length}곳</span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>{favoriteIds.length}곳</span>
         )}
       </header>
 
@@ -73,7 +73,7 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
         display: "flex",
         gap: 12,
         padding: "16px 0",
-        borderBottom: "1px solid #F2F4F6",
+        borderBottom: "1px solid var(--line)",
         cursor: "pointer",
       }}
     >
@@ -85,7 +85,7 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
             style={{
               fontSize: 16,
               fontWeight: 700,
-              color: "#191F28",
+              color: "var(--text)",
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
@@ -99,7 +99,7 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
           style={{
             marginTop: 3,
             fontSize: 13,
-            color: "#8B95A1",
+            color: "var(--text-muted)",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -110,11 +110,15 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
         <div style={{ marginTop: 6, display: "flex", alignItems: "baseline", gap: 8 }}>
           {station.price > 0 ? (
             <>
-              <span style={{ fontSize: 16, fontWeight: 800, color: "#0DAA5A" }}>{formatPrice(station.price)}</span>
-              {station.fuelLabel && <span style={{ fontSize: 13, color: "#8B95A1" }}>{station.fuelLabel}</span>}
+              <span style={{ fontSize: 16, fontWeight: 800, color: "var(--positive)" }}>
+                {formatPrice(station.price)}
+              </span>
+              {station.fuelLabel && (
+                <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{station.fuelLabel}</span>
+              )}
             </>
           ) : (
-            <span style={{ fontSize: 13, color: "#8B95A1" }}>가격 정보 없음</span>
+            <span style={{ fontSize: 13, color: "var(--text-muted)" }}>가격 정보 없음</span>
           )}
         </div>
       </div>
@@ -131,7 +135,7 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
           }}
           style={{ border: "none", background: "transparent", padding: 2, cursor: "pointer", display: "flex" }}
         >
-          <StarFilledIcon size={22} color="#3182F6" />
+          <StarFilledIcon size={22} color="var(--primary)" />
         </button>
         <Tag tone="gray">{brandName(station.brandCode)}</Tag>
       </div>
@@ -150,8 +154,8 @@ function Tag({ children, tone }: { children: React.ReactNode; tone: "blue" | "gr
         borderRadius: 4,
         padding: "2px 6px",
         whiteSpace: "nowrap",
-        color: blue ? "#3182F6" : "#4E5968",
-        backgroundColor: blue ? "#E8F3FF" : "#F2F4F6",
+        color: blue ? "var(--primary)" : "var(--text-sub)",
+        backgroundColor: blue ? "var(--primary-weak)" : "var(--fill)",
       }}
     >
       {children}
@@ -167,7 +171,7 @@ function StateMessage({ children }: { children: React.ReactNode }) {
         justifyContent: "center",
         padding: "80px 24px",
         textAlign: "center",
-        color: "#8B95A1",
+        color: "var(--text-muted)",
         fontSize: 15,
       }}
     >
@@ -188,8 +192,8 @@ function EmptyState() {
         textAlign: "center",
       }}
     >
-      <span style={{ fontSize: 17, fontWeight: 700, color: "#333D4B" }}>즐겨찾기한 곳이 없어요</span>
-      <span style={{ fontSize: 14, color: "#8B95A1", lineHeight: 1.5 }}>
+      <span style={{ fontSize: 17, fontWeight: 700, color: "var(--text-strong)" }}>즐겨찾기한 곳이 없어요</span>
+      <span style={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.5 }}>
         주유소 상세 화면에서 ☆ 버튼을 눌러
         <br />
         자주 가는 주유소를 즐겨찾기에 추가해보세요.

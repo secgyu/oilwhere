@@ -31,7 +31,7 @@ export function StationDetailScreen({ stationId, onBack }: StationDetailScreenPr
       )}
 
       {!loading && errorMessage != null && (
-        <div style={{ padding: "64px 24px", textAlign: "center", color: "#8B95A1" }}>{errorMessage}</div>
+        <div style={{ padding: "64px 24px", textAlign: "center", color: "var(--text-muted)" }}>{errorMessage}</div>
       )}
 
       {!loading && detail != null && <DetailBody detail={detail} />}
@@ -51,8 +51,8 @@ function Header({ onBack, title, stationId }: { onBack: () => void; title: strin
         gap: 8,
         height: 52,
         padding: "0 12px",
-        backgroundColor: "#FFFFFF",
-        borderBottom: "1px solid #F2F4F6",
+        backgroundColor: "var(--surface)",
+        borderBottom: "1px solid var(--line)",
       }}
     >
       <button
@@ -66,7 +66,7 @@ function Header({ onBack, title, stationId }: { onBack: () => void; title: strin
           alignItems: "center",
           padding: 8,
           cursor: "pointer",
-          color: "#191F28",
+          color: "var(--text)",
         }}
       >
         <ChevronLeftIcon size={24} />
@@ -77,7 +77,7 @@ function Header({ onBack, title, stationId }: { onBack: () => void; title: strin
           minWidth: 0,
           fontSize: 17,
           fontWeight: 600,
-          color: "#191F28",
+          color: "var(--text)",
           overflow: "hidden",
           textOverflow: "ellipsis",
           whiteSpace: "nowrap",
@@ -107,7 +107,11 @@ function FavoriteButton({ stationId }: { stationId: string }) {
         flexShrink: 0,
       }}
     >
-      {favorited ? <StarFilledIcon size={24} color="#3182F6" /> : <StarIcon size={24} color="#C4CCD4" />}
+      {favorited ? (
+        <StarFilledIcon size={24} color="var(--primary)" />
+      ) : (
+        <StarIcon size={24} color="var(--icon-faint)" />
+      )}
     </button>
   );
 }
@@ -147,9 +151,9 @@ function DetailBody({ detail }: { detail: StationDetail }) {
       )}
 
       <div style={{ padding: "20px" }}>
-        <div style={{ fontSize: 22, fontWeight: 700, color: "#191F28" }}>{detail.name}</div>
+        <div style={{ fontSize: 22, fontWeight: 700, color: "var(--text)" }}>{detail.name}</div>
         <div style={{ marginTop: 6, display: "flex", gap: 6, alignItems: "center" }}>
-          <span style={{ fontSize: 14, color: "#8B95A1" }}>{brandName(detail.brandCode)}</span>
+          <span style={{ fontSize: 14, color: "var(--text-muted)" }}>{brandName(detail.brandCode)}</span>
           {detail.isSelf && <Tag>셀프</Tag>}
         </div>
 
@@ -160,12 +164,12 @@ function DetailBody({ detail }: { detail: StationDetail }) {
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
-              backgroundColor: "#F2F4F6",
+              backgroundColor: "var(--fill)",
               borderRadius: 8,
               padding: "8px 12px",
               fontSize: 14,
               fontWeight: 600,
-              color: "#4E5968",
+              color: "var(--text-sub)",
             }}
           >
             <PinDot />
@@ -179,7 +183,7 @@ function DetailBody({ detail }: { detail: StationDetail }) {
               <PriceRow key={fuel.code} label={fuel.label} price={detail.prices[fuel.code]} />
             ))}
             {FUEL_TYPES.every((fuel) => !(detail.prices[fuel.code] > 0)) && (
-              <span style={{ fontSize: 14, color: "#8B95A1" }}>가격 정보가 없어요.</span>
+              <span style={{ fontSize: 14, color: "var(--text-muted)" }}>가격 정보가 없어요.</span>
             )}
           </div>
         </Section>
@@ -215,7 +219,7 @@ function PinDot() {
         width: 8,
         height: 8,
         borderRadius: "50%",
-        backgroundColor: "#3182F6",
+        backgroundColor: "var(--primary)",
         boxShadow: "0 0 0 3px rgba(49,130,246,0.25)",
         flexShrink: 0,
       }}
@@ -246,8 +250,8 @@ function ActionBar({
         display: "flex",
         gap: 8,
         padding: "12px 16px max(16px, calc(env(safe-area-inset-bottom) + 12px))",
-        backgroundColor: "#FFFFFF",
-        borderTop: "1px solid #F2F4F6",
+        backgroundColor: "var(--surface)",
+        borderTop: "1px solid var(--line)",
       }}
     >
       <button
@@ -256,10 +260,10 @@ function ActionBar({
         disabled={!hasTel}
         style={{
           flex: 1,
-          border: "1px solid #E5E8EB",
+          border: "1px solid var(--border)",
           borderRadius: 12,
-          backgroundColor: "#FFFFFF",
-          color: hasTel ? "#333D4B" : "#C4CCD4",
+          backgroundColor: "var(--surface)",
+          color: hasTel ? "var(--text-strong)" : "var(--icon-faint)",
           fontSize: 16,
           fontWeight: 700,
           padding: "14px 0",
@@ -276,8 +280,8 @@ function ActionBar({
           flex: 1.6,
           border: "none",
           borderRadius: 12,
-          backgroundColor: canNavigate ? "#3182F6" : "#C4CCD4",
-          color: "#FFFFFF",
+          backgroundColor: canNavigate ? "var(--primary)" : "var(--icon-faint)",
+          color: "var(--on-accent)",
           fontSize: 16,
           fontWeight: 700,
           padding: "14px 0",
@@ -301,13 +305,13 @@ function DirectionsSheet({ name, position, onClose }: { name: string; position: 
           right: 0,
           bottom: 0,
           zIndex: 101,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "var(--surface)",
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
           padding: "20px 16px calc(16px + env(safe-area-inset-bottom))",
         }}
       >
-        <div style={{ fontSize: 17, fontWeight: 700, color: "#191F28", marginBottom: 12, padding: "0 4px" }}>
+        <div style={{ fontSize: 17, fontWeight: 700, color: "var(--text)", marginBottom: 12, padding: "0 4px" }}>
           어떤 앱으로 길을 안내할까요?
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -320,10 +324,10 @@ function DirectionsSheet({ name, position, onClose }: { name: string; position: 
                 onClose();
               }}
               style={{
-                border: "1px solid #E5E8EB",
+                border: "1px solid var(--border)",
                 borderRadius: 12,
-                backgroundColor: "#FFFFFF",
-                color: "#191F28",
+                backgroundColor: "var(--surface)",
+                color: "var(--text)",
                 fontSize: 16,
                 fontWeight: 700,
                 padding: "16px 0",
@@ -340,8 +344,8 @@ function DirectionsSheet({ name, position, onClose }: { name: string; position: 
               marginTop: 4,
               border: "none",
               borderRadius: 12,
-              backgroundColor: "#F2F4F6",
-              color: "#4E5968",
+              backgroundColor: "var(--fill)",
+              color: "var(--text-sub)",
               fontSize: 16,
               fontWeight: 700,
               padding: "16px 0",
@@ -367,7 +371,7 @@ function facilityText(detail: StationDetail): string {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ marginTop: 28 }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: "#191F28", marginBottom: 12 }}>{title}</div>
+      <div style={{ fontSize: 15, fontWeight: 700, color: "var(--text)", marginBottom: 12 }}>{title}</div>
       {children}
     </div>
   );
@@ -381,11 +385,11 @@ function PriceRow({ label, price }: { label: string; price: number }) {
         justifyContent: "space-between",
         alignItems: "center",
         padding: "10px 0",
-        borderBottom: "1px solid #F2F4F6",
+        borderBottom: "1px solid var(--line)",
       }}
     >
-      <span style={{ fontSize: 15, color: "#4E5968" }}>{label}</span>
-      <span style={{ fontSize: 16, fontWeight: 700, color: "#191F28" }}>{formatPrice(price)}</span>
+      <span style={{ fontSize: 15, color: "var(--text-sub)" }}>{label}</span>
+      <span style={{ fontSize: 16, fontWeight: 700, color: "var(--text)" }}>{formatPrice(price)}</span>
     </div>
   );
 }
@@ -393,8 +397,8 @@ function PriceRow({ label, price }: { label: string; price: number }) {
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ display: "flex", gap: 12, padding: "8px 0" }}>
-      <span style={{ fontSize: 14, color: "#8B95A1", width: 64, flexShrink: 0 }}>{label}</span>
-      <span style={{ fontSize: 14, color: "#191F28", lineHeight: 1.5 }}>{value}</span>
+      <span style={{ fontSize: 14, color: "var(--text-muted)", width: 64, flexShrink: 0 }}>{label}</span>
+      <span style={{ fontSize: 14, color: "var(--text)", lineHeight: 1.5 }}>{value}</span>
     </div>
   );
 }
@@ -405,8 +409,8 @@ function Tag({ children }: { children: React.ReactNode }) {
       style={{
         fontSize: 11,
         fontWeight: 600,
-        color: "#3182F6",
-        backgroundColor: "#E8F3FF",
+        color: "var(--primary)",
+        backgroundColor: "var(--primary-weak)",
         borderRadius: 4,
         padding: "2px 6px",
       }}

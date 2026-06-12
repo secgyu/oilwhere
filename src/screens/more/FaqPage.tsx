@@ -11,7 +11,7 @@ export function FaqPage() {
       {FAQS.map((faq, index) => {
         const open = openIndex === index;
         return (
-          <div key={faq.q} style={{ borderBottom: "1px solid #F2F4F6" }}>
+          <div key={faq.q} style={{ borderBottom: "1px solid var(--line)" }}>
             <button
               type="button"
               onClick={() => setOpenIndex(open ? null : index)}
@@ -27,16 +27,18 @@ export function FaqPage() {
                 cursor: "pointer",
               }}
             >
-              <span style={{ fontSize: 15, fontWeight: 700, color: "#3182F6" }}>Q</span>
-              <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: "#191F28" }}>{faq.q}</span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: "var(--primary)" }}>Q</span>
+              <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: "var(--text)" }}>{faq.q}</span>
               <span
                 style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s", display: "flex" }}
               >
-                <ChevronDownIcon size={18} color="#8B95A1" />
+                <ChevronDownIcon size={18} color="var(--text-muted)" />
               </span>
             </button>
             {open && (
-              <p style={{ margin: 0, padding: "0 0 18px 24px", fontSize: 14, lineHeight: 1.6, color: "#4E5968" }}>
+              <p
+                style={{ margin: 0, padding: "0 0 18px 24px", fontSize: 14, lineHeight: 1.6, color: "var(--text-sub)" }}
+              >
                 {faq.a}
               </p>
             )}

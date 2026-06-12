@@ -73,7 +73,13 @@ export function HomeScreen({ onSelectStation }: HomeScreenProps) {
 
   return (
     <div
-      style={{ position: "relative", width: "100%", height: "100dvh", overflow: "hidden", backgroundColor: "#E9EDF1" }}
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100dvh",
+        overflow: "hidden",
+        backgroundColor: "var(--bg-map)",
+      }}
     >
       <div style={{ position: "absolute", inset: 0 }}>
         <StationMap
@@ -203,7 +209,7 @@ function BottomSheet({ title, sort, onChangeSort, children }: BottomSheetProps) 
         right: 0,
         bottom: TAB_BAR_OFFSET,
         zIndex: 60,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--surface)",
         borderTopLeftRadius: 20,
         borderTopRightRadius: 20,
         boxShadow: "0 -6px 24px rgba(0,0,0,0.12)",
@@ -222,7 +228,9 @@ function BottomSheet({ title, sort, onChangeSort, children }: BottomSheetProps) 
         style={{ cursor: "grab", flexShrink: 0, touchAction: "none" }}
       >
         <div style={{ display: "flex", justifyContent: "center", padding: "10px 0 4px" }}>
-          <span style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "#D1D6DB", display: "block" }} />
+          <span
+            style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "var(--switch-off)", display: "block" }}
+          />
         </div>
 
         <div
@@ -233,7 +241,7 @@ function BottomSheet({ title, sort, onChangeSort, children }: BottomSheetProps) 
             padding: "4px 20px 8px",
           }}
         >
-          <span style={{ fontSize: 18, fontWeight: 700, color: "#191F28" }}>{title}</span>
+          <span style={{ fontSize: 18, fontWeight: 700, color: "var(--text)" }}>{title}</span>
           <span onPointerDown={(event) => event.stopPropagation()}>
             <SortToggle value={sort} onChange={onChangeSort} />
           </span>
@@ -258,15 +266,15 @@ function FuelChips({ value, onChange }: { value: FuelCode; onChange: (fuel: Fuel
             style={{
               flex: 1,
               minWidth: 0,
-              border: selected ? "none" : "1px solid #E5E8EB",
+              border: selected ? "none" : "1px solid var(--border)",
               borderRadius: 22,
               padding: "11px 4px",
               fontSize: 14,
               fontWeight: 700,
               cursor: "pointer",
               whiteSpace: "nowrap",
-              color: selected ? "#FFFFFF" : "#4E5968",
-              backgroundColor: selected ? "#3182F6" : "#FFFFFF",
+              color: selected ? "var(--on-accent)" : "var(--text-sub)",
+              backgroundColor: selected ? "var(--primary)" : "var(--surface)",
               boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
             }}
           >
@@ -296,12 +304,12 @@ function SortToggle({ value, onChange }: { value: SortKey; onChange: (sort: Sort
           cursor: "pointer",
           fontSize: 14,
           fontWeight: 600,
-          color: "#4E5968",
+          color: "var(--text-sub)",
           padding: 4,
         }}
       >
         {label}
-        <ChevronDownIcon size={16} color="#8B95A1" />
+        <ChevronDownIcon size={16} color="var(--text-muted)" />
       </button>
 
       {open && (
@@ -313,7 +321,7 @@ function SortToggle({ value, onChange }: { value: SortKey; onChange: (sort: Sort
               top: "100%",
               right: 0,
               zIndex: 11,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "var(--surface)",
               borderRadius: 12,
               boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
               padding: 6,
@@ -333,12 +341,12 @@ function SortToggle({ value, onChange }: { value: SortKey; onChange: (sort: Sort
                   width: "100%",
                   textAlign: "left",
                   border: "none",
-                  background: key === value ? "#F2F4F6" : "transparent",
+                  background: key === value ? "var(--fill)" : "transparent",
                   borderRadius: 8,
                   padding: "10px 12px",
                   fontSize: 14,
                   fontWeight: 600,
-                  color: key === value ? "#3182F6" : "#333D4B",
+                  color: key === value ? "var(--primary)" : "var(--text-strong)",
                   cursor: "pointer",
                 }}
               >
@@ -370,7 +378,7 @@ function GuardMessage({
         gap: 16,
         padding: "48px 24px",
         textAlign: "center",
-        color: "#8B95A1",
+        color: "var(--text-muted)",
         fontSize: 15,
       }}
     >
@@ -382,8 +390,8 @@ function GuardMessage({
           style={{
             border: "none",
             borderRadius: 10,
-            backgroundColor: "#F2F4F6",
-            color: "#333D4B",
+            backgroundColor: "var(--fill)",
+            color: "var(--text-strong)",
             fontSize: 14,
             fontWeight: 700,
             padding: "10px 18px",

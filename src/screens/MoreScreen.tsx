@@ -1,15 +1,7 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import {
-  BellIcon,
-  ChevronRightIcon,
-  GiftIcon,
-  HeadsetIcon,
-  MegaphoneIcon,
-  QuestionIcon,
-  SettingsIcon,
-} from "../components/icons";
+import { ChevronRightIcon, HeadsetIcon, MegaphoneIcon, QuestionIcon, SettingsIcon } from "../components/icons";
 import { MoreSubPage } from "./more/MoreSubPage";
 import type { MorePageKey } from "./more/types";
 
@@ -23,7 +15,6 @@ interface ServiceItem {
 
 const SERVICE_ITEMS: ServiceItem[] = [
   { key: "notice", label: "공지사항", Icon: MegaphoneIcon },
-  { key: "event", label: "이벤트", Icon: GiftIcon },
   { key: "faq", label: "자주 묻는 질문", Icon: QuestionIcon },
   { key: "support", label: "고객센터", Icon: HeadsetIcon },
   { key: "settings", label: "앱 설정", Icon: SettingsIcon },
@@ -46,7 +37,7 @@ export function MoreScreen() {
     <div
       style={{
         minHeight: "100dvh",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--bg)",
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
       }}
     >
@@ -59,22 +50,17 @@ export function MoreScreen() {
           padding: "0 20px",
         }}
       >
-        <span style={{ fontSize: 20, fontWeight: 700, color: "#191F28" }}>더보기</span>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <IconButton label="알림" onClick={() => setPage("notifications")}>
-            <BellIcon size={22} color="#4E5968" />
-          </IconButton>
-          <IconButton label="설정" onClick={() => setPage("settings")}>
-            <SettingsIcon size={22} color="#4E5968" />
-          </IconButton>
-        </div>
+        <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>더보기</span>
+        <IconButton label="설정" onClick={() => setPage("settings")}>
+          <SettingsIcon size={22} color="var(--text-sub)" />
+        </IconButton>
       </header>
 
       <Section title="서비스">
         {SERVICE_ITEMS.map((item) => (
           <Row
             key={item.key}
-            leading={<item.Icon size={22} color="#3182F6" />}
+            leading={<item.Icon size={22} color="var(--primary)" />}
             label={item.label}
             onClick={() => setPage(item.key)}
           />
@@ -107,7 +93,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ marginTop: 8 }}>
-      <div style={{ padding: "16px 20px 4px", fontSize: 13, fontWeight: 700, color: "#8B95A1" }}>{title}</div>
+      <div style={{ padding: "16px 20px 4px", fontSize: 13, fontWeight: 700, color: "var(--text-muted)" }}>{title}</div>
       <div>{children}</div>
     </div>
   );
@@ -139,11 +125,11 @@ function Row({ label, leading, value, onClick }: RowProps) {
       }}
     >
       {leading != null && <span style={{ display: "flex", flexShrink: 0 }}>{leading}</span>}
-      <span style={{ flex: 1, fontSize: 15, fontWeight: 500, color: "#191F28" }}>{label}</span>
+      <span style={{ flex: 1, fontSize: 15, fontWeight: 500, color: "var(--text)" }}>{label}</span>
       {value != null ? (
-        <span style={{ fontSize: 14, color: "#8B95A1" }}>{value}</span>
+        <span style={{ fontSize: 14, color: "var(--text-muted)" }}>{value}</span>
       ) : (
-        <ChevronRightIcon size={18} color="#C4CCD4" />
+        <ChevronRightIcon size={18} color="var(--icon-faint)" />
       )}
     </button>
   );

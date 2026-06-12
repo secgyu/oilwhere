@@ -19,12 +19,12 @@ export function AppHeader({ locationLabel, onRelocate, onRefresh }: AppHeaderPro
         justifyContent: "space-between",
         height: 56,
         padding: "0 16px",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--surface)",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <img src={appLogo} alt="기름어디" width={30} height={30} style={{ borderRadius: 9, objectFit: "cover" }} />
-        <span style={{ fontSize: 19, fontWeight: 800, color: "#3182F6" }}>기름어디</span>
+        <span style={{ fontSize: 19, fontWeight: 800, color: "var(--primary)" }}>기름어디</span>
       </div>
 
       <button
@@ -42,12 +42,12 @@ export function AppHeader({ locationLabel, onRelocate, onRefresh }: AppHeaderPro
           maxWidth: 180,
         }}
       >
-        <PinIcon size={16} color="#3182F6" />
+        <PinIcon size={16} color="var(--primary)" />
         <span
           style={{
             fontSize: 15,
             fontWeight: 700,
-            color: "#191F28",
+            color: "var(--text)",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -66,7 +66,7 @@ export function AppHeader({ locationLabel, onRelocate, onRefresh }: AppHeaderPro
           background: "transparent",
           cursor: "pointer",
           padding: 4,
-          color: "#4E5968",
+          color: "var(--text-sub)",
         }}
       >
         <RefreshIcon size={22} />

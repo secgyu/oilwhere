@@ -209,10 +209,10 @@ export function StationMap({
           justifyContent: "center",
           padding: 24,
           textAlign: "center",
-          color: "#8B95A1",
+          color: "var(--text-muted)",
           fontSize: 13,
           lineHeight: 1.5,
-          background: "#F2F4F6",
+          background: "var(--fill)",
         }}
         aria-label="지도 오류"
       >

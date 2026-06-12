@@ -1,9 +1,7 @@
 import { ChevronLeftIcon } from "../../components/icons";
 import { ArticlePage } from "./ArticlePage";
-import { EventPage } from "./EventPage";
 import { FaqPage } from "./FaqPage";
 import { NoticePage } from "./NoticePage";
-import { NotificationsPage } from "./NotificationsPage";
 import { SettingsPage } from "./SettingsPage";
 import { SupportPage } from "./SupportPage";
 import { MORE_TITLES, type MorePageKey } from "./types";
@@ -18,14 +16,12 @@ export function MoreSubPage({ page, onBack }: MoreSubPageProps) {
     <div
       style={{
         minHeight: "100dvh",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--bg)",
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
       }}
     >
       <SubHeader title={MORE_TITLES[page]} onBack={onBack} />
-      {page === "notifications" && <NotificationsPage />}
       {page === "notice" && <NoticePage />}
-      {page === "event" && <EventPage />}
       {page === "faq" && <FaqPage />}
       {page === "support" && <SupportPage />}
       {page === "settings" && <SettingsPage />}
@@ -46,8 +42,8 @@ function SubHeader({ title, onBack }: { title: string; onBack: () => void }) {
         gap: 8,
         height: 52,
         padding: "0 12px",
-        backgroundColor: "#FFFFFF",
-        borderBottom: "1px solid #F2F4F6",
+        backgroundColor: "var(--surface)",
+        borderBottom: "1px solid var(--line)",
       }}
     >
       <button
@@ -60,12 +56,12 @@ function SubHeader({ title, onBack }: { title: string; onBack: () => void }) {
           display: "flex",
           padding: 8,
           cursor: "pointer",
-          color: "#191F28",
+          color: "var(--text)",
         }}
       >
         <ChevronLeftIcon size={24} />
       </button>
-      <span style={{ fontSize: 17, fontWeight: 600, color: "#191F28" }}>{title}</span>
+      <span style={{ fontSize: 17, fontWeight: 600, color: "var(--text)" }}>{title}</span>
     </div>
   );
 }

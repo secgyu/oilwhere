@@ -22,8 +22,8 @@ const PERIODS: { days: number; label: string }[] = [
 
 const ALL_REGION = "전국";
 
-const DOWN_COLOR = "#0DAA5A";
-const UP_COLOR = "#F04452";
+const DOWN_COLOR = "var(--positive)";
+const UP_COLOR = "var(--danger)";
 
 /** "20260603" → "06.03" */
 function formatDateLabel(yyyymmdd: string): string {
@@ -47,7 +47,7 @@ export function PriceTrendScreen() {
     <div
       style={{
         minHeight: "100dvh",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--bg)",
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
       }}
     >
@@ -60,7 +60,7 @@ export function PriceTrendScreen() {
           padding: "0 20px",
         }}
       >
-        <span style={{ fontSize: 20, fontWeight: 700, color: "#191F28" }}>유가추이</span>
+        <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>유가추이</span>
         <button
           type="button"
           aria-label="도움말"
@@ -70,8 +70,8 @@ export function PriceTrendScreen() {
             height: 26,
             borderRadius: 13,
             border: "none",
-            backgroundColor: helpOpen ? "#3182F6" : "#F2F4F6",
-            color: helpOpen ? "#FFFFFF" : "#8B95A1",
+            backgroundColor: helpOpen ? "var(--primary)" : "var(--fill)",
+            color: helpOpen ? "var(--on-accent)" : "var(--text-muted)",
             fontSize: 14,
             fontWeight: 700,
             cursor: "pointer",
@@ -103,7 +103,7 @@ export function PriceTrendScreen() {
               <PriceCard trend={trend} days={days} periodLabel={periodLabel} />
             </div>
             <RegionSection regions={trend.regions} onSelect={setRegion} />
-            <div style={{ padding: "16px 20px", fontSize: 12, color: "#B0B8C1" }}>
+            <div style={{ padding: "16px 20px", fontSize: 12, color: "var(--text-faint)" }}>
               * 출처: 오피넷(한국석유공사). 지역별 변동은 전일 대비예요.
             </div>
           </>
@@ -135,14 +135,14 @@ function HelpPanel() {
       style={{
         margin: "0 20px 4px",
         padding: 16,
-        backgroundColor: "#F2F4F6",
+        backgroundColor: "var(--fill)",
         borderRadius: 12,
         fontSize: 13,
         lineHeight: 1.7,
-        color: "#4E5968",
+        color: "var(--text-sub)",
       }}
     >
-      <div style={{ fontWeight: 700, color: "#333D4B", marginBottom: 6 }}>유가추이는 이렇게 봐요</div>
+      <div style={{ fontWeight: 700, color: "var(--text-strong)", marginBottom: 6 }}>유가추이는 이렇게 봐요</div>
       <div>• 데이터 출처는 오피넷(한국석유공사)이에요.</div>
       <div>• 전국 그래프는 최근 일별 평균가 추이예요. 기간은 7·5·3일로 바꿀 수 있어요.</div>
       <div>• 지역을 고르면 해당 시도의 현재 평균가와 전일 대비 변동을 보여줘요.</div>
@@ -156,7 +156,7 @@ function HelpPanel() {
 
 function FuelTabs({ value, onChange }: { value: TrendFuel; onChange: (fuel: TrendFuel) => void }) {
   return (
-    <div style={{ display: "flex", borderBottom: "1px solid #F2F4F6" }}>
+    <div style={{ display: "flex", borderBottom: "1px solid var(--line)" }}>
       {FUEL_TABS.map((tab) => {
         const selected = tab.code === value;
         return (
@@ -174,7 +174,7 @@ function FuelTabs({ value, onChange }: { value: TrendFuel; onChange: (fuel: Tren
               fontWeight: 700,
               cursor: "pointer",
               whiteSpace: "nowrap",
-              color: selected ? "#3182F6" : "#8B95A1",
+              color: selected ? "var(--primary)" : "var(--text-muted)",
             }}
           >
             {tab.label}
@@ -186,7 +186,7 @@ function FuelTabs({ value, onChange }: { value: TrendFuel; onChange: (fuel: Tren
                   right: 0,
                   bottom: -1,
                   height: 2,
-                  backgroundColor: "#3182F6",
+                  backgroundColor: "var(--primary)",
                 }}
               />
             )}
@@ -217,18 +217,18 @@ function Dropdown({
           display: "flex",
           alignItems: "center",
           gap: 4,
-          border: "1px solid #E5E8EB",
+          border: "1px solid var(--border)",
           borderRadius: 8,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "var(--surface)",
           padding: "7px 10px",
           fontSize: 13,
           fontWeight: 600,
-          color: "#4E5968",
+          color: "var(--text-sub)",
           cursor: "pointer",
         }}
       >
         {value}
-        <ChevronDownIcon size={14} color="#8B95A1" />
+        <ChevronDownIcon size={14} color="var(--text-muted)" />
       </button>
 
       {open && (
@@ -241,7 +241,7 @@ function Dropdown({
               left: 0,
               zIndex: 11,
               marginTop: 4,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "var(--surface)",
               borderRadius: 12,
               boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
               padding: 6,
@@ -263,12 +263,12 @@ function Dropdown({
                   width: "100%",
                   textAlign: "left",
                   border: "none",
-                  background: option === value ? "#F2F4F6" : "transparent",
+                  background: option === value ? "var(--fill)" : "transparent",
                   borderRadius: 8,
                   padding: "10px 12px",
                   fontSize: 13,
                   fontWeight: 600,
-                  color: option === value ? "#3182F6" : "#333D4B",
+                  color: option === value ? "var(--primary)" : "var(--text-strong)",
                   cursor: "pointer",
                   whiteSpace: "nowrap",
                 }}
@@ -291,19 +291,19 @@ function PriceCard({ trend, days, periodLabel }: { trend: PriceTrend; days: numb
   const diffColor = down ? DOWN_COLOR : UP_COLOR;
 
   return (
-    <div style={{ border: "1px solid #EDF0F2", borderRadius: 16, padding: "18px 16px" }}>
-      <div style={{ fontSize: 13, color: "#8B95A1" }}>전국 평균 가격 · {periodLabel}</div>
+    <div style={{ border: "1px solid var(--border)", borderRadius: 16, padding: "18px 16px" }}>
+      <div style={{ fontSize: 13, color: "var(--text-muted)" }}>전국 평균 가격 · {periodLabel}</div>
 
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: 6 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-          <span style={{ fontSize: 28, fontWeight: 800, color: "#3182F6" }}>{formatAvgPrice(latest)}</span>
-          <span style={{ fontSize: 14, fontWeight: 600, color: "#8B95A1" }}>L당</span>
+          <span style={{ fontSize: 28, fontWeight: 800, color: "var(--primary)" }}>{formatAvgPrice(latest)}</span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>L당</span>
         </div>
         <div style={{ textAlign: "right" }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: diffColor }}>
             {down ? "▼" : "▲"} {formatDiff(diff)}원
           </div>
-          <div style={{ fontSize: 12, color: "#8B95A1", marginTop: 2 }}>기간 변동</div>
+          <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>기간 변동</div>
         </div>
       </div>
 
@@ -317,19 +317,19 @@ function RegionDetailCard({ region, onShowNationwide }: { region: RegionPrice; o
   const diffColor = down ? DOWN_COLOR : UP_COLOR;
 
   return (
-    <div style={{ border: "1px solid #EDF0F2", borderRadius: 16, padding: "18px 16px" }}>
-      <div style={{ fontSize: 13, color: "#8B95A1" }}>{region.name} 평균 가격</div>
+    <div style={{ border: "1px solid var(--border)", borderRadius: 16, padding: "18px 16px" }}>
+      <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{region.name} 평균 가격</div>
 
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: 6 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-          <span style={{ fontSize: 28, fontWeight: 800, color: "#3182F6" }}>{formatAvgPrice(region.price)}</span>
-          <span style={{ fontSize: 14, fontWeight: 600, color: "#8B95A1" }}>L당</span>
+          <span style={{ fontSize: 28, fontWeight: 800, color: "var(--primary)" }}>{formatAvgPrice(region.price)}</span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>L당</span>
         </div>
         <div style={{ textAlign: "right" }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: diffColor }}>
             {down ? "▼" : "▲"} {formatDiff(region.diff)}원
           </div>
-          <div style={{ fontSize: 12, color: "#8B95A1", marginTop: 2 }}>전일 대비</div>
+          <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>전일 대비</div>
         </div>
       </div>
 
@@ -337,11 +337,11 @@ function RegionDetailCard({ region, onShowNationwide }: { region: RegionPrice; o
         style={{
           marginTop: 16,
           padding: "12px 14px",
-          backgroundColor: "#F8F9FA",
+          backgroundColor: "var(--fill)",
           borderRadius: 12,
           fontSize: 12,
           lineHeight: 1.6,
-          color: "#8B95A1",
+          color: "var(--text-muted)",
         }}
       >
         지역별 일별 추이 그래프는 오피넷에서 제공하지 않아요.{" "}
@@ -352,7 +352,7 @@ function RegionDetailCard({ region, onShowNationwide }: { region: RegionPrice; o
             border: "none",
             background: "transparent",
             padding: 0,
-            color: "#3182F6",
+            color: "var(--primary)",
             fontWeight: 700,
             fontSize: 12,
             cursor: "pointer",
@@ -407,8 +407,8 @@ function TrendChart({ series, labels }: { series: number[]; labels: string[] }) 
           const y = yAt(tick);
           return (
             <g key={i}>
-              <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#F2F4F6" strokeWidth={1} />
-              <text x={padL - 8} y={y + 3} textAnchor="end" fontSize={10} fill="#B0B8C1">
+              <line x1={padL} y1={y} x2={width - padR} y2={y} strokeWidth={1} style={{ stroke: "var(--line)" }} />
+              <text x={padL - 8} y={y + 3} textAnchor="end" fontSize={10} style={{ fill: "var(--text-faint)" }}>
                 {fmt1(tick)}
               </text>
             </g>
@@ -417,7 +417,7 @@ function TrendChart({ series, labels }: { series: number[]; labels: string[] }) 
 
         <path d={linePath} fill="none" stroke="#3182F6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
 
-        <circle cx={last.x} cy={last.y} r={4} fill="#3182F6" stroke="#FFFFFF" strokeWidth={2} />
+        <circle cx={last.x} cy={last.y} r={4} fill="#3182F6" strokeWidth={2} style={{ stroke: "var(--surface)" }} />
 
         <rect
           x={bubbleX}
@@ -425,9 +425,9 @@ function TrendChart({ series, labels }: { series: number[]; labels: string[] }) 
           width={bubbleW}
           height={bubbleH}
           rx={6}
-          fill="#FFFFFF"
           stroke="#3182F6"
           strokeWidth={1}
+          style={{ fill: "var(--surface)" }}
         />
         <text
           x={bubbleX + bubbleW / 2}
@@ -441,7 +441,14 @@ function TrendChart({ series, labels }: { series: number[]; labels: string[] }) 
         </text>
 
         {labels.map((label, i) => (
-          <text key={`${label}-${i}`} x={xAt(i)} y={height - 6} textAnchor="middle" fontSize={10} fill="#B0B8C1">
+          <text
+            key={`${label}-${i}`}
+            x={xAt(i)}
+            y={height - 6}
+            textAnchor="middle"
+            fontSize={10}
+            style={{ fill: "var(--text-faint)" }}
+          >
             {label}
           </text>
         ))}
@@ -468,7 +475,7 @@ function StateMessage({
         gap: 16,
         padding: "64px 24px",
         textAlign: "center",
-        color: "#8B95A1",
+        color: "var(--text-muted)",
         fontSize: 15,
       }}
     >
@@ -480,8 +487,8 @@ function StateMessage({
           style={{
             border: "none",
             borderRadius: 10,
-            backgroundColor: "#F2F4F6",
-            color: "#333D4B",
+            backgroundColor: "var(--fill)",
+            color: "var(--text-strong)",
             fontSize: 14,
             fontWeight: 700,
             padding: "10px 18px",
@@ -498,7 +505,7 @@ function StateMessage({
 function RegionSection({ regions, onSelect }: { regions: RegionPrice[]; onSelect: (name: string) => void }) {
   return (
     <div style={{ padding: "24px 20px 0" }}>
-      <div style={{ fontSize: 16, fontWeight: 700, color: "#191F28", marginBottom: 4 }}>지역별 평균 가격</div>
+      <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", marginBottom: 4 }}>지역별 평균 가격</div>
       <div>
         {regions.map((region) => (
           <RegionRow key={region.name} region={region} onClick={() => onSelect(region.name)} />
@@ -524,13 +531,13 @@ function RegionRow({ region, onClick }: { region: RegionPrice; onClick: () => vo
         border: "none",
         background: "transparent",
         padding: "14px 0",
-        borderBottom: "1px solid #F2F4F6",
+        borderBottom: "1px solid var(--line)",
         cursor: "pointer",
       }}
     >
-      <span style={{ fontSize: 15, fontWeight: 600, color: "#333D4B" }}>{region.name}</span>
+      <span style={{ fontSize: 15, fontWeight: 600, color: "var(--text-strong)" }}>{region.name}</span>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ fontSize: 16, fontWeight: 700, color: "#191F28" }}>{formatAvgPrice(region.price)}</span>
+        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--text)" }}>{formatAvgPrice(region.price)}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: diffColor, minWidth: 56, textAlign: "right" }}>
           {down ? "▼" : "▲"} {formatDiff(region.diff)}원
         </span>
