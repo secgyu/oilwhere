@@ -24,7 +24,7 @@ function App() {
   return (
     <>
       {activeTab === "home" && <HomeScreen onSelectStation={selectStation} />}
-      {activeTab === "priceTrend" && <PriceTrendScreen />}
+      {activeTab === "priceTrend" && <PriceTrendScreen onSelectStation={selectStation} />}
       {activeTab === "favorites" && <FavoritesScreen onSelectStation={selectStation} />}
       {activeTab === "car" && <CarScreen />}
       {activeTab === "more" && <MoreScreen />}

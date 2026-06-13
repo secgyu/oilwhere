@@ -2,8 +2,15 @@ import { useMemo, useState } from "react";
 
 import type { PriceTrend, RegionPrice } from "../api/opinet";
 import { ChevronDownIcon } from "../components/icons";
+import { NearbyCompare } from "../components/NearbyCompare";
 import { usePriceTrend } from "../hooks/usePriceTrend";
 import { formatAvgPrice, formatDiff } from "../lib/format";
+
+type PriceView = "compare" | "trend";
+
+interface PriceTrendScreenProps {
+  onSelectStation: (stationId: string) => void;
+}
 
 type TrendFuel = "B027" | "B034" | "D047" | "K015";
 
@@ -31,7 +38,8 @@ function formatDateLabel(yyyymmdd: string): string {
   return `${yyyymmdd.slice(4, 6)}.${yyyymmdd.slice(6, 8)}`;
 }
 
-export function PriceTrendScreen() {
+export function PriceTrendScreen({ onSelectStation }: PriceTrendScreenProps) {
+  const [view, setView] = useState<PriceView>("compare");
   const [fuel, setFuel] = useState<TrendFuel>("B027");
   const [region, setRegion] = useState<string>(ALL_REGION);
   const [days, setDays] = useState<number>(7);
@@ -56,75 +64,127 @@ export function PriceTrendScreen() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          gap: 12,
           height: 56,
           padding: "0 20px",
         }}
       >
-        <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>유가추이</span>
-        <button
-          type="button"
-          aria-label="도움말"
-          onClick={() => setHelpOpen((prev) => !prev)}
-          style={{
-            width: 26,
-            height: 26,
-            borderRadius: 13,
-            border: "none",
-            backgroundColor: helpOpen ? "var(--primary)" : "var(--fill)",
-            color: helpOpen ? "var(--on-accent)" : "var(--text-muted)",
-            fontSize: 14,
-            fontWeight: 700,
-            cursor: "pointer",
-          }}
-        >
-          ?
-        </button>
+        <ViewSegment value={view} onChange={setView} />
+        {view === "trend" && (
+          <button
+            type="button"
+            aria-label="도움말"
+            onClick={() => setHelpOpen((prev) => !prev)}
+            style={{
+              flexShrink: 0,
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              border: "none",
+              backgroundColor: helpOpen ? "var(--primary)" : "var(--fill)",
+              color: helpOpen ? "var(--on-accent)" : "var(--text-muted)",
+              fontSize: 14,
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            ?
+          </button>
+        )}
       </header>
 
-      {helpOpen && <HelpPanel />}
-
-      <FuelTabs value={fuel} onChange={setFuel} />
-
-      <div style={{ display: "flex", justifyContent: "space-between", padding: "16px 20px 8px" }}>
-        <Dropdown value={region} options={regionOptions} onSelect={setRegion} />
-        {isNationwide && (
-          <Dropdown
-            value={periodLabel}
-            options={PERIODS.map((p) => p.label)}
-            onSelect={(label) => setDays(PERIODS.find((p) => p.label === label)?.days ?? 7)}
-          />
-        )}
-      </div>
-
-      {trend != null && trend.series.length > 0 ? (
-        isNationwide ? (
-          <>
-            <div style={{ padding: "8px 20px 0" }}>
-              <PriceCard trend={trend} days={days} periodLabel={periodLabel} />
-            </div>
-            <RegionSection regions={trend.regions} onSelect={setRegion} />
-            <div style={{ padding: "16px 20px", fontSize: 12, color: "var(--text-faint)" }}>
-              * 출처: 오피넷(한국석유공사). 지역별 변동은 전일 대비예요.
-            </div>
-          </>
-        ) : selectedRegion != null ? (
-          <div style={{ padding: "8px 20px 0" }}>
-            <RegionDetailCard region={selectedRegion} onShowNationwide={() => setRegion(ALL_REGION)} />
-          </div>
-        ) : (
-          <StateMessage actionLabel="전국 보기" onAction={() => setRegion(ALL_REGION)}>
-            선택한 지역 정보를 찾을 수 없어요.
-          </StateMessage>
-        )
-      ) : loading ? (
-        <StateMessage>유가 정보를 불러오고 있어요…</StateMessage>
-      ) : errorMessage != null ? (
-        <StateMessage actionLabel="다시 시도" onAction={reload}>
-          {errorMessage}
-        </StateMessage>
+      {view === "compare" ? (
+        <NearbyCompare onSelectStation={onSelectStation} />
       ) : (
-        <StateMessage>표시할 유가 정보가 없어요.</StateMessage>
+        <>
+          {helpOpen && <HelpPanel />}
+
+          <FuelTabs value={fuel} onChange={setFuel} />
+
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "16px 20px 8px" }}>
+            <Dropdown value={region} options={regionOptions} onSelect={setRegion} />
+            {isNationwide && (
+              <Dropdown
+                value={periodLabel}
+                options={PERIODS.map((p) => p.label)}
+                onSelect={(label) => setDays(PERIODS.find((p) => p.label === label)?.days ?? 7)}
+              />
+            )}
+          </div>
+
+          {trend != null && trend.series.length > 0 ? (
+            isNationwide ? (
+              <>
+                <div style={{ padding: "8px 20px 0" }}>
+                  <PriceCard trend={trend} days={days} periodLabel={periodLabel} />
+                </div>
+                <RegionSection regions={trend.regions} onSelect={setRegion} />
+                <div style={{ padding: "16px 20px", fontSize: 12, color: "var(--text-faint)" }}>
+                  * 출처: 오피넷(한국석유공사). 지역별 변동은 전일 대비예요.
+                </div>
+              </>
+            ) : selectedRegion != null ? (
+              <div style={{ padding: "8px 20px 0" }}>
+                <RegionDetailCard region={selectedRegion} onShowNationwide={() => setRegion(ALL_REGION)} />
+              </div>
+            ) : (
+              <StateMessage actionLabel="전국 보기" onAction={() => setRegion(ALL_REGION)}>
+                선택한 지역 정보를 찾을 수 없어요.
+              </StateMessage>
+            )
+          ) : loading ? (
+            <StateMessage>유가 정보를 불러오고 있어요…</StateMessage>
+          ) : errorMessage != null ? (
+            <StateMessage actionLabel="다시 시도" onAction={reload}>
+              {errorMessage}
+            </StateMessage>
+          ) : (
+            <StateMessage>표시할 유가 정보가 없어요.</StateMessage>
+          )}
+        </>
       )}
+    </div>
+  );
+}
+
+function ViewSegment({ value, onChange }: { value: PriceView; onChange: (view: PriceView) => void }) {
+  const items: { key: PriceView; label: string }[] = [
+    { key: "compare", label: "비교" },
+    { key: "trend", label: "추이" },
+  ];
+  return (
+    <div
+      style={{
+        display: "flex",
+        gap: 2,
+        padding: 3,
+        borderRadius: 10,
+        backgroundColor: "var(--fill)",
+      }}
+    >
+      {items.map((item) => {
+        const selected = item.key === value;
+        return (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => onChange(item.key)}
+            style={{
+              border: "none",
+              borderRadius: 8,
+              padding: "7px 18px",
+              fontSize: 14,
+              fontWeight: 700,
+              cursor: "pointer",
+              color: selected ? "var(--text)" : "var(--text-muted)",
+              backgroundColor: selected ? "var(--surface)" : "transparent",
+              boxShadow: selected ? "0 1px 3px rgba(0,0,0,0.12)" : "none",
+            }}
+          >
+            {item.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

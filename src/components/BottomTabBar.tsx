@@ -12,7 +12,7 @@ interface TabItem {
 
 const TABS: TabItem[] = [
   { key: "home", label: "홈", Icon: HomeIcon },
-  { key: "priceTrend", label: "유가추이", Icon: TrendIcon },
+  { key: "priceTrend", label: "가격", Icon: TrendIcon },
   { key: "favorites", label: "즐겨찾기", Icon: StarIcon },
   { key: "car", label: "내차", Icon: CarIcon },
   { key: "more", label: "더보기", Icon: MoreIcon },
