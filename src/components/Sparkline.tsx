@@ -1,3 +1,5 @@
+import { toLinePath } from "../lib/chart";
+
 interface SparklineProps {
   series: number[];
 }
@@ -16,7 +18,7 @@ export function Sparkline({ series }: SparklineProps) {
     const y = pad + (1 - (value - min) / span) * (height - pad * 2);
     return { x, y };
   });
-  const path = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const path = toLinePath(points);
   const last = points[points.length - 1];
 
   return (

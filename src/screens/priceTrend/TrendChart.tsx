@@ -1,3 +1,5 @@
+import { toLinePath } from "../../lib/chart";
+
 interface TrendChartProps {
   series: number[];
   labels: string[];
@@ -28,7 +30,7 @@ export function TrendChart({ series, labels }: TrendChartProps) {
   const yAt = (value: number) => padT + (1 - (value - lo) / span) * plotH;
 
   const points = series.map((value, index) => ({ x: xAt(index), y: yAt(value), value }));
-  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const linePath = toLinePath(points);
 
   const ticks = [hi, hi - span / 3, lo + span / 3, lo];
   const last = points[points.length - 1];

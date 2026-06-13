@@ -228,7 +228,7 @@ export function StationMap({
   if (error != null) {
     return (
       <div
-        style={{
+        css={{
           width: "100%",
           height,
           display: "flex",
@@ -257,13 +257,13 @@ export function StationMap({
   };
 
   return (
-    <div style={{ position: "relative", width: "100%", height }}>
-      <div ref={containerRef} style={{ width: "100%", height: "100%", zIndex: 0 }} aria-label="주유소 지도" />
+    <div css={{ position: "relative", width: "100%", height }}>
+      <div ref={containerRef} css={{ width: "100%", height: "100%", zIndex: 0 }} aria-label="주유소 지도" />
       {onSearchHere != null && moved && (
         <button
           type="button"
           onClick={handleSearchHere}
-          style={{
+          css={{
             position: "absolute",
             top: searchButtonOffsetTop,
             left: "50%",
