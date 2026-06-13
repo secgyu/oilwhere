@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 
 import { ChevronRightIcon, HeadsetIcon, MegaphoneIcon, QuestionIcon, SettingsIcon } from "../components/icons";
+import { ScreenHeader } from "../ui/ScreenHeader";
 import { MoreSubPage } from "./more/MoreSubPage";
 import type { MorePageKey } from "./more/types";
 
@@ -41,20 +42,14 @@ export function MoreScreen() {
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
       }}
     >
-      <header
-        css={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          height: 56,
-          padding: "0 20px",
-        }}
-      >
-        <span css={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>더보기</span>
-        <IconButton label="설정" onClick={() => setPage("settings")}>
-          <SettingsIcon size={22} color="var(--text-sub)" />
-        </IconButton>
-      </header>
+      <ScreenHeader
+        title="더보기"
+        action={
+          <IconButton label="설정" onClick={() => setPage("settings")}>
+            <SettingsIcon size={22} color="var(--text-sub)" />
+          </IconButton>
+        }
+      />
 
       <Section title="서비스">
         {SERVICE_ITEMS.map((item) => (

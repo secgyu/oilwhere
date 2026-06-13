@@ -1,6 +1,12 @@
-import { HOME_FUELS, type FuelCode } from "../../config/fuels";
+import { HOME_FUELS, type FuelCode } from "../config/fuels";
 
-export function FuelChips({ value, onChange }: { value: FuelCode; onChange: (fuel: FuelCode) => void }) {
+interface FuelChipsProps {
+  value: FuelCode;
+  onChange: (fuel: FuelCode) => void;
+  elevated?: boolean;
+}
+
+export function FuelChips({ value, onChange, elevated = false }: FuelChipsProps) {
   return (
     <div css={{ display: "flex", gap: 6 }}>
       {HOME_FUELS.map((type) => {
@@ -22,7 +28,7 @@ export function FuelChips({ value, onChange }: { value: FuelCode; onChange: (fue
               whiteSpace: "nowrap",
               color: selected ? "var(--on-accent)" : "var(--text-sub)",
               backgroundColor: selected ? "var(--primary)" : "var(--surface)",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+              boxShadow: elevated ? "0 2px 8px rgba(0,0,0,0.08)" : "none",
             }}
           >
             {type.label}

@@ -4,6 +4,7 @@ import { brandName } from "../config/fuels";
 import { useFavoriteStations, type FavoriteStation } from "../hooks/useFavoriteStations";
 import { favoritesStore, useFavoriteIds } from "../lib/favorites";
 import { formatPrice } from "../lib/format";
+import { ScreenHeader } from "../ui/ScreenHeader";
 import { StateMessage } from "../ui/StateMessage";
 
 interface FavoritesScreenProps {
@@ -22,20 +23,14 @@ export function FavoritesScreen({ onSelectStation }: FavoritesScreenProps) {
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
       }}
     >
-      <header
-        css={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          height: 56,
-          padding: "0 20px",
-        }}
-      >
-        <span css={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>즐겨찾기</span>
-        {favoriteIds.length > 0 && (
-          <span css={{ fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>{favoriteIds.length}곳</span>
-        )}
-      </header>
+      <ScreenHeader
+        title="즐겨찾기"
+        action={
+          favoriteIds.length > 0 ? (
+            <span css={{ fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>{favoriteIds.length}곳</span>
+          ) : undefined
+        }
+      />
 
       {favoriteIds.length === 0 ? (
         <EmptyState />
