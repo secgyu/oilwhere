@@ -1,7 +1,7 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "danger" | "outline" | "ghost";
 
 interface ButtonProps {
   variant?: ButtonVariant;
@@ -23,6 +23,11 @@ const VARIANT_STYLES: Record<ButtonVariant, ReturnType<typeof css>> = {
     border: 1px solid var(--border);
     background-color: transparent;
     color: var(--danger);
+  `,
+  outline: css`
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--text-strong);
   `,
   ghost: css`
     border: none;

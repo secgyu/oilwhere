@@ -31,26 +31,19 @@ export function DirectionsSheet({ name, position, onClose }: DirectionsSheetProp
         </div>
         <div css={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {NAV_PROVIDERS.map((provider) => (
-            <button
+            <Button
               key={provider.id}
               type="button"
+              variant="outline"
+              fullWidth
               onClick={() => {
                 openNavigation(provider.id, name, position);
                 onClose();
               }}
-              css={{
-                border: "1px solid var(--border)",
-                borderRadius: 12,
-                backgroundColor: "var(--surface)",
-                color: "var(--text)",
-                fontSize: 16,
-                fontWeight: 700,
-                padding: "16px 0",
-                cursor: "pointer",
-              }}
+              css={{ padding: "16px 0", fontSize: 16, color: "var(--text)" }}
             >
               {provider.label}
-            </button>
+            </Button>
           ))}
           <Button
             type="button"

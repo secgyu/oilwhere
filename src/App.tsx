@@ -6,7 +6,7 @@ import { BottomTabBar, type TabKey } from "./components/BottomTabBar";
 import { useNavigation } from "./hooks/useNavigation";
 import { CarScreen } from "./screens/car/CarScreen";
 import { FavoritesScreen } from "./screens/FavoritesScreen";
-import { HomeScreen } from "./screens/HomeScreen";
+import { HomeScreen } from "./screens/home/HomeScreen";
 import { MoreScreen } from "./screens/MoreScreen";
 import { PriceTrendScreen } from "./screens/priceTrend/PriceTrendScreen";
 import { StationDetailScreen } from "./screens/stationDetail/StationDetailScreen";

@@ -1,3 +1,5 @@
+import { Button } from "../../ui/Button";
+
 interface ActionBarProps {
   tel: string;
   canNavigate: boolean;
@@ -23,42 +25,24 @@ export function ActionBar({ tel, canNavigate, onCall, onDirections }: ActionBarP
         borderTop: "1px solid var(--line)",
       }}
     >
-      <button
+      <Button
         type="button"
+        variant="outline"
         onClick={onCall}
         disabled={!hasTel}
-        css={{
-          flex: 1,
-          border: "1px solid var(--border)",
-          borderRadius: 12,
-          backgroundColor: "var(--surface)",
-          color: hasTel ? "var(--text-strong)" : "var(--icon-faint)",
-          fontSize: 16,
-          fontWeight: 700,
-          padding: "14px 0",
-          cursor: hasTel ? "pointer" : "default",
-        }}
+        css={{ flex: 1, fontSize: 16, padding: "14px 0", "&:disabled": { color: "var(--icon-faint)" } }}
       >
         전화하기
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="primary"
         onClick={onDirections}
         disabled={!canNavigate}
-        css={{
-          flex: 1.6,
-          border: "none",
-          borderRadius: 12,
-          backgroundColor: canNavigate ? "var(--primary)" : "var(--icon-faint)",
-          color: "var(--on-accent)",
-          fontSize: 16,
-          fontWeight: 700,
-          padding: "14px 0",
-          cursor: canNavigate ? "pointer" : "default",
-        }}
+        css={{ flex: 1.6, fontSize: 16, padding: "14px 0", "&:disabled": { backgroundColor: "var(--icon-faint)" } }}
       >
         길찾기
-      </button>
+      </Button>
     </div>
   );
 }
