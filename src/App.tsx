@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { BottomTabBar, type TabKey } from "./components/BottomTabBar";
 import { useNavigation } from "./hooks/useNavigation";
-import { CarScreen } from "./screens/CarScreen";
+import { CarScreen } from "./screens/car/CarScreen";
 import { FavoritesScreen } from "./screens/FavoritesScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { MoreScreen } from "./screens/MoreScreen";
