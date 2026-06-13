@@ -7,7 +7,7 @@ export function SettingsPage() {
   const [location, setLocation] = useState(true);
 
   return (
-    <div style={{ padding: "8px 0" }}>
+    <div css={{ padding: "8px 0" }}>
       <SettingsGroup title="화면">
         <ToggleRow
           label="다크 모드"
@@ -38,8 +38,8 @@ export function SettingsPage() {
 
 function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ marginTop: 8 }}>
-      <div style={{ padding: "16px 20px 6px", fontSize: 13, fontWeight: 700, color: "var(--text-muted)" }}>{title}</div>
+    <div css={{ marginTop: 8 }}>
+      <div css={{ padding: "16px 20px 6px", fontSize: 13, fontWeight: 700, color: "var(--text-muted)" }}>{title}</div>
       <div>{children}</div>
     </div>
   );
@@ -60,7 +60,7 @@ function ToggleRow({
 }) {
   return (
     <div
-      style={{
+      css={{
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
@@ -70,8 +70,8 @@ function ToggleRow({
       }}
     >
       <div>
-        <div style={{ fontSize: 15, fontWeight: 500, color: "var(--text)" }}>{label}</div>
-        {desc != null && <div style={{ marginTop: 2, fontSize: 12, color: "var(--text-faint)" }}>{desc}</div>}
+        <div css={{ fontSize: 15, fontWeight: 500, color: "var(--text)" }}>{label}</div>
+        {desc != null && <div css={{ marginTop: 2, fontSize: 12, color: "var(--text-faint)" }}>{desc}</div>}
       </div>
       <Toggle on={on} onChange={onChange} />
     </div>
@@ -85,7 +85,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (next: boolean) => vo
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      style={{
+      css={{
         width: 48,
         height: 28,
         borderRadius: 14,
@@ -98,7 +98,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (next: boolean) => vo
       }}
     >
       <span
-        style={{
+        css={{
           position: "absolute",
           top: 3,
           left: on ? 23 : 3,
@@ -128,7 +128,7 @@ function ActionRow({
   return (
     <button
       type="button"
-      style={{
+      css={{
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
@@ -141,8 +141,8 @@ function ActionRow({
         borderBottom: last ? "none" : "1px solid var(--line)",
       }}
     >
-      <span style={{ fontSize: 15, fontWeight: 500, color: danger ? "var(--danger)" : "var(--text)" }}>{label}</span>
-      {value != null && <span style={{ fontSize: 14, color: "var(--text-faint)" }}>{value}</span>}
+      <span css={{ fontSize: 15, fontWeight: 500, color: danger ? "var(--danger)" : "var(--text)" }}>{label}</span>
+      {value != null && <span css={{ fontSize: 14, color: "var(--text-faint)" }}>{value}</span>}
     </button>
   );
 }

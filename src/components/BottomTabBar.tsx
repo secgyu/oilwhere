@@ -29,7 +29,7 @@ interface BottomTabBarProps {
 export function BottomTabBar({ active, onChange }: BottomTabBarProps) {
   return (
     <nav
-      style={{
+      css={{
         position: "fixed",
         bottom: 0,
         left: "50%",
@@ -51,7 +51,7 @@ export function BottomTabBar({ active, onChange }: BottomTabBarProps) {
             key={tab.key}
             type="button"
             onClick={() => onChange(tab.key)}
-            style={{
+            css={{
               flex: 1,
               border: "none",
               background: "transparent",
@@ -64,7 +64,7 @@ export function BottomTabBar({ active, onChange }: BottomTabBarProps) {
             }}
           >
             <tab.Icon size={24} color={color} />
-            <span style={{ fontSize: 11, fontWeight: 600, color }}>{tab.label}</span>
+            <span css={{ fontSize: 11, fontWeight: 600, color }}>{tab.label}</span>
           </button>
         );
       })}

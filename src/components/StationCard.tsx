@@ -19,7 +19,7 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
     <div
       onClick={onClick}
       role="button"
-      style={{
+      css={{
         display: "flex",
         alignItems: "center",
         gap: 12,
@@ -30,9 +30,9 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
     >
       <BrandLogo brandCode={station.brandCode} size={40} />
 
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div css={{ flex: 1, minWidth: 0 }}>
         <div
-          style={{
+          css={{
             fontSize: 16,
             fontWeight: 700,
             color: "var(--text)",
@@ -44,7 +44,7 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
           {station.name}
         </div>
         <div
-          style={{
+          css={{
             marginTop: 3,
             fontSize: 13,
             color: "var(--text-muted)",
@@ -65,7 +65,7 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
           event.stopPropagation();
           favoritesStore.toggle(station.id);
         }}
-        style={{
+        css={{
           border: "none",
           background: "transparent",
           padding: 4,
@@ -82,10 +82,10 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
         )}
       </button>
 
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 1 }}>
+      <div css={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+        <div css={{ display: "flex", alignItems: "baseline", gap: 1 }}>
           <span
-            style={{
+            css={{
               fontSize: 18,
               fontWeight: 800,
               color: isCheapest ? "var(--positive)" : "var(--text)",
@@ -93,7 +93,7 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
           >
             {station.price.toLocaleString("ko-KR")}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: isCheapest ? "var(--positive)" : "var(--text-sub)" }}>
+          <span css={{ fontSize: 13, fontWeight: 600, color: isCheapest ? "var(--positive)" : "var(--text-sub)" }}>
             원
           </span>
         </div>
@@ -103,7 +103,7 @@ export function StationCard({ station, isCheapest, onClick }: StationCardProps) 
             event.stopPropagation();
             openDirections(station.name, station.position);
           }}
-          style={{
+          css={{
             border: "none",
             borderRadius: 8,
             backgroundColor: "var(--primary)",

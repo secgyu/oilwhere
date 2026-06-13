@@ -14,7 +14,7 @@ interface MoreSubPageProps {
 export function MoreSubPage({ page, onBack }: MoreSubPageProps) {
   return (
     <div
-      style={{
+      css={{
         minHeight: "100dvh",
         backgroundColor: "var(--bg)",
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
@@ -33,7 +33,7 @@ export function MoreSubPage({ page, onBack }: MoreSubPageProps) {
 function SubHeader({ title, onBack }: { title: string; onBack: () => void }) {
   return (
     <div
-      style={{
+      css={{
         position: "sticky",
         top: 0,
         zIndex: 10,
@@ -50,7 +50,7 @@ function SubHeader({ title, onBack }: { title: string; onBack: () => void }) {
         type="button"
         onClick={onBack}
         aria-label="뒤로가기"
-        style={{
+        css={{
           border: "none",
           background: "transparent",
           display: "flex",
@@ -61,7 +61,7 @@ function SubHeader({ title, onBack }: { title: string; onBack: () => void }) {
       >
         <ChevronLeftIcon size={24} />
       </button>
-      <span style={{ fontSize: 17, fontWeight: 600, color: "var(--text)" }}>{title}</span>
+      <span css={{ fontSize: 17, fontWeight: 600, color: "var(--text)" }}>{title}</span>
     </div>
   );
 }

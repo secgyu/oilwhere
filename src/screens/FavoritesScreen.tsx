@@ -1,9 +1,10 @@
-import { brandName } from "../config/fuels";
 import { BrandLogo } from "../components/BrandLogo";
 import { StarFilledIcon } from "../components/icons";
+import { brandName } from "../config/fuels";
 import { useFavoriteStations, type FavoriteStation } from "../hooks/useFavoriteStations";
 import { favoritesStore, useFavoriteIds } from "../lib/favorites";
 import { formatPrice } from "../lib/format";
+import { StateMessage } from "../ui/StateMessage";
 
 interface FavoritesScreenProps {
   onSelectStation: (stationId: string) => void;
@@ -15,14 +16,14 @@ export function FavoritesScreen({ onSelectStation }: FavoritesScreenProps) {
 
   return (
     <div
-      style={{
+      css={{
         minHeight: "100dvh",
         backgroundColor: "var(--bg)",
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
       }}
     >
       <header
-        style={{
+        css={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -30,20 +31,20 @@ export function FavoritesScreen({ onSelectStation }: FavoritesScreenProps) {
           padding: "0 20px",
         }}
       >
-        <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>즐겨찾기</span>
+        <span css={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>즐겨찾기</span>
         {favoriteIds.length > 0 && (
-          <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>{favoriteIds.length}곳</span>
+          <span css={{ fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>{favoriteIds.length}곳</span>
         )}
       </header>
 
       {favoriteIds.length === 0 ? (
         <EmptyState />
       ) : loading ? (
-        <StateMessage>즐겨찾기를 불러오고 있어요…</StateMessage>
+        <StateMessage padding="80px 24px">즐겨찾기를 불러오고 있어요…</StateMessage>
       ) : errorMessage != null ? (
-        <StateMessage>{errorMessage}</StateMessage>
+        <StateMessage padding="80px 24px">{errorMessage}</StateMessage>
       ) : (
-        <div style={{ padding: "0 20px" }}>
+        <div css={{ padding: "0 20px" }}>
           {stations.map((station) => (
             <FavoriteCard
               key={station.id}
@@ -69,20 +70,14 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
     <div
       onClick={onClick}
       role="button"
-      style={{
-        display: "flex",
-        gap: 12,
-        padding: "16px 0",
-        borderBottom: "1px solid var(--line)",
-        cursor: "pointer",
-      }}
+      css={{ display: "flex", gap: 12, padding: "16px 0", borderBottom: "1px solid var(--line)", cursor: "pointer" }}
     >
       <BrandLogo brandCode={station.brandCode} size={44} />
 
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+      <div css={{ flex: 1, minWidth: 0 }}>
+        <div css={{ display: "flex", alignItems: "center", gap: 6 }}>
           <span
-            style={{
+            css={{
               fontSize: 16,
               fontWeight: 700,
               color: "var(--text)",
@@ -96,7 +91,7 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
           {station.isSelf && <Tag tone="blue">셀프</Tag>}
         </div>
         <div
-          style={{
+          css={{
             marginTop: 3,
             fontSize: 13,
             color: "var(--text-muted)",
@@ -107,25 +102,21 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
         >
           {station.address}
         </div>
-        <div style={{ marginTop: 6, display: "flex", alignItems: "baseline", gap: 8 }}>
+        <div css={{ marginTop: 6, display: "flex", alignItems: "baseline", gap: 8 }}>
           {station.price > 0 ? (
             <>
-              <span style={{ fontSize: 16, fontWeight: 800, color: "var(--positive)" }}>
+              <span css={{ fontSize: 16, fontWeight: 800, color: "var(--positive)" }}>
                 {formatPrice(station.price)}
               </span>
-              {station.fuelLabel && (
-                <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{station.fuelLabel}</span>
-              )}
+              {station.fuelLabel && <span css={{ fontSize: 13, color: "var(--text-muted)" }}>{station.fuelLabel}</span>}
             </>
           ) : (
-            <span style={{ fontSize: 13, color: "var(--text-muted)" }}>가격 정보 없음</span>
+            <span css={{ fontSize: 13, color: "var(--text-muted)" }}>가격 정보 없음</span>
           )}
         </div>
       </div>
 
-      <div
-        style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "space-between" }}
-      >
+      <div css={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "space-between" }}>
         <button
           type="button"
           aria-label="즐겨찾기 해제"
@@ -133,7 +124,7 @@ function FavoriteCard({ station, onRemove, onClick }: FavoriteCardProps) {
             event.stopPropagation();
             onRemove();
           }}
-          style={{ border: "none", background: "transparent", padding: 2, cursor: "pointer", display: "flex" }}
+          css={{ border: "none", background: "transparent", padding: 2, cursor: "pointer", display: "flex" }}
         >
           <StarFilledIcon size={22} color="var(--primary)" />
         </button>
@@ -147,7 +138,7 @@ function Tag({ children, tone }: { children: React.ReactNode; tone: "blue" | "gr
   const blue = tone === "blue";
   return (
     <span
-      style={{
+      css={{
         flexShrink: 0,
         fontSize: 11,
         fontWeight: 600,
@@ -163,27 +154,10 @@ function Tag({ children, tone }: { children: React.ReactNode; tone: "blue" | "gr
   );
 }
 
-function StateMessage({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        padding: "80px 24px",
-        textAlign: "center",
-        color: "var(--text-muted)",
-        fontSize: 15,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
 function EmptyState() {
   return (
     <div
-      style={{
+      css={{
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -192,8 +166,8 @@ function EmptyState() {
         textAlign: "center",
       }}
     >
-      <span style={{ fontSize: 17, fontWeight: 700, color: "var(--text-strong)" }}>즐겨찾기한 곳이 없어요</span>
-      <span style={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.5 }}>
+      <span css={{ fontSize: 17, fontWeight: 700, color: "var(--text-strong)" }}>즐겨찾기한 곳이 없어요</span>
+      <span css={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.5 }}>
         주유소 상세 화면에서 ☆ 버튼을 눌러
         <br />
         자주 가는 주유소를 즐겨찾기에 추가해보세요.

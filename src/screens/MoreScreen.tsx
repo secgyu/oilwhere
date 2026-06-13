@@ -35,14 +35,14 @@ export function MoreScreen() {
 
   return (
     <div
-      style={{
+      css={{
         minHeight: "100dvh",
         backgroundColor: "var(--bg)",
         paddingBottom: "calc(80px + env(safe-area-inset-bottom))",
       }}
     >
       <header
-        style={{
+        css={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -50,7 +50,7 @@ export function MoreScreen() {
           padding: "0 20px",
         }}
       >
-        <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>더보기</span>
+        <span css={{ fontSize: 20, fontWeight: 700, color: "var(--text)" }}>더보기</span>
         <IconButton label="설정" onClick={() => setPage("settings")}>
           <SettingsIcon size={22} color="var(--text-sub)" />
         </IconButton>
@@ -83,7 +83,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       type="button"
       aria-label={label}
       onClick={onClick}
-      style={{ border: "none", background: "transparent", padding: 4, cursor: "pointer", display: "flex" }}
+      css={{ border: "none", background: "transparent", padding: 4, cursor: "pointer", display: "flex" }}
     >
       {children}
     </button>
@@ -92,8 +92,8 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ marginTop: 8 }}>
-      <div style={{ padding: "16px 20px 4px", fontSize: 13, fontWeight: 700, color: "var(--text-muted)" }}>{title}</div>
+    <div css={{ marginTop: 8 }}>
+      <div css={{ padding: "16px 20px 4px", fontSize: 13, fontWeight: 700, color: "var(--text-muted)" }}>{title}</div>
       <div>{children}</div>
     </div>
   );
@@ -102,7 +102,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 interface RowProps {
   label: string;
   leading?: React.ReactNode;
-  /** 값이 있으면 우측에 표시하고 화살표를 숨겨요. (예: 버전 정보) */
   value?: string;
   onClick?: () => void;
 }
@@ -112,7 +111,7 @@ function Row({ label, leading, value, onClick }: RowProps) {
     <button
       type="button"
       onClick={onClick}
-      style={{
+      css={{
         display: "flex",
         alignItems: "center",
         gap: 12,
@@ -124,10 +123,10 @@ function Row({ label, leading, value, onClick }: RowProps) {
         cursor: value != null ? "default" : "pointer",
       }}
     >
-      {leading != null && <span style={{ display: "flex", flexShrink: 0 }}>{leading}</span>}
-      <span style={{ flex: 1, fontSize: 15, fontWeight: 500, color: "var(--text)" }}>{label}</span>
+      {leading != null && <span css={{ display: "flex", flexShrink: 0 }}>{leading}</span>}
+      <span css={{ flex: 1, fontSize: 15, fontWeight: 500, color: "var(--text)" }}>{label}</span>
       {value != null ? (
-        <span style={{ fontSize: 14, color: "var(--text-muted)" }}>{value}</span>
+        <span css={{ fontSize: 14, color: "var(--text-muted)" }}>{value}</span>
       ) : (
         <ChevronRightIcon size={18} color="var(--icon-faint)" />
       )}

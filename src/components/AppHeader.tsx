@@ -10,7 +10,7 @@ interface AppHeaderProps {
 export function AppHeader({ locationLabel, onRelocate, onRefresh }: AppHeaderProps) {
   return (
     <header
-      style={{
+      css={{
         position: "sticky",
         top: 0,
         zIndex: 50,
@@ -22,16 +22,16 @@ export function AppHeader({ locationLabel, onRelocate, onRefresh }: AppHeaderPro
         backgroundColor: "var(--surface)",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <img src={appLogo} alt="기름어디" width={30} height={30} style={{ borderRadius: 9, objectFit: "cover" }} />
-        <span style={{ fontSize: 19, fontWeight: 800, color: "var(--primary)" }}>기름어디</span>
+      <div css={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <img src={appLogo} alt="기름어디" width={30} height={30} css={{ borderRadius: 9, objectFit: "cover" }} />
+        <span css={{ fontSize: 19, fontWeight: 800, color: "var(--primary)" }}>기름어디</span>
       </div>
 
       <button
         type="button"
         onClick={onRelocate}
         aria-label="현재 위치 다시 찾기"
-        style={{
+        css={{
           display: "flex",
           alignItems: "center",
           gap: 4,
@@ -44,7 +44,7 @@ export function AppHeader({ locationLabel, onRelocate, onRefresh }: AppHeaderPro
       >
         <PinIcon size={16} color="var(--primary)" />
         <span
-          style={{
+          css={{
             fontSize: 15,
             fontWeight: 700,
             color: "var(--text)",
@@ -61,7 +61,7 @@ export function AppHeader({ locationLabel, onRelocate, onRefresh }: AppHeaderPro
         type="button"
         aria-label="새로고침"
         onClick={onRefresh}
-        style={{
+        css={{
           border: "none",
           background: "transparent",
           cursor: "pointer",
