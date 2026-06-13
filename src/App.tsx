@@ -8,8 +8,8 @@ import { CarScreen } from "./screens/car/CarScreen";
 import { FavoritesScreen } from "./screens/FavoritesScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { MoreScreen } from "./screens/MoreScreen";
-import { PriceTrendScreen } from "./screens/PriceTrendScreen";
-import { StationDetailScreen } from "./screens/StationDetailScreen";
+import { PriceTrendScreen } from "./screens/priceTrend/PriceTrendScreen";
+import { StationDetailScreen } from "./screens/stationDetail/StationDetailScreen";
 
 function App() {
   const { route, push, back } = useNavigation();
