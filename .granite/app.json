@@ -1,0 +1,9 @@
+{
+  "appName": "oilwhere",
+  "permissions": [
+    {
+      "name": "geolocation",
+      "access": "access"
+    }
+  ]
+}

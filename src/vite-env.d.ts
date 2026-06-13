@@ -14,6 +14,8 @@ interface ImportMeta {
 
 interface Window {
   naver: typeof naver;
+  /** 네이버 지도 Open API 인증 실패 시 호출되는 전역 콜백. */
+  navermap_authFailure?: () => void;
 }
 
 declare module "*.css" {
