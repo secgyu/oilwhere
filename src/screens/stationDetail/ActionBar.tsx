@@ -7,17 +7,11 @@ interface ActionBarProps {
   onDirections: () => void;
 }
 
-/** 화면 하단에 고정된 전화하기/길찾기 액션바. */
 export function ActionBar({ tel, canNavigate, onCall, onDirections }: ActionBarProps) {
   const hasTel = tel.trim().length > 0;
   return (
     <div
       css={{
-        position: "fixed",
-        left: 0,
-        right: 0,
-        bottom: 0,
-        zIndex: 20,
         display: "flex",
         gap: 8,
         padding: "12px 16px max(16px, calc(env(safe-area-inset-bottom) + 12px))",

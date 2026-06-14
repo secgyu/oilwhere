@@ -10,30 +10,18 @@ const CLIENT_ID = import.meta.env.VITE_NAVER_MAP_CLIENT_ID as string | undefined
 interface StationMapProps {
   center: LatLng;
   stations: Station[];
-  /** 강조할 주유소 id (상세 화면용) */
   highlightId?: string;
-  /** 최저가로 강조할 주유소 id (말풍선에 '최저가' 라벨 표시) */
   cheapestId?: string;
-  /** 지도 높이. 숫자는 px, 문자열은 CSS 값으로 사용해요. (예: "100%") */
   height?: number | string;
   onSelectStation?: (stationId: string) => void;
-  /** 파란 점으로 표시할 실제 사용자 위치. 없으면 center를 써요. */
   userLocation?: LatLng | null;
-  /** 현재 위치(파란 점)를 표시할지. 상세 화면처럼 한 곳만 보여줄 땐 false로 꺼요. */
   showCurrentLocation?: boolean;
-  /** 제공하면 지도를 드래그했을 때 "이 지역에서 재검색" 버튼이 떠요. 누르면 현재 지도 중심을 넘겨요. */
   onSearchHere?: (center: LatLng) => void;
-  /** 재검색 버튼 세로 위치(px). 홈 상단 칩에 가리지 않게 조정해요. */
   searchButtonOffsetTop?: number;
-  /** 값이 바뀌면 사용자 위치로 지도를 다시 맞춰요. (헤더 '현재 위치' 재요청 등) */
   recenterSignal?: number;
-  /** fitBounds로 주변 주유소를 담을 때 이 줌보다 더 축소되지 않게 막아요. (현위치가 작게 보이는 문제 방지) */
   fitMinZoom?: number;
-  /**
-   * 현위치를 맞출 때 지도 중심을 세로로 보정할 픽셀.
-   * 하단 시트가 지도를 가릴 때, 보이는 영역의 중앙에 현위치를 두기 위해 사용해요. (양수 = 점을 위로 올림)
-   */
   centerOffsetY?: number;
+  fitBottomPadding?: number;
 }
 
 function currentLocationHtml(): string {
@@ -85,11 +73,11 @@ export function StationMap({
   recenterSignal = 0,
   fitMinZoom,
   centerOffsetY = 0,
+  fitBottomPadding = 60,
 }: StationMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<naver.maps.Map | null>(null);
   const markersRef = useRef<naver.maps.Marker[]>([]);
-  // 사용자가 지도를 직접 움직였는지. true면 stations가 바뀌어도 지도를 자동으로 옮기지 않아요.
   const userMovedRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [moved, setMoved] = useState(false);
@@ -139,7 +127,6 @@ export function StationMap({
     return () => maps.Event.removeListener(listener);
   }, [ready, onSearchHere]);
 
-  // recenterSignal이 바뀌면 사용자 위치로 지도를 되돌려요.
   useEffect(() => {
     const maps = window.naver?.maps;
     const map = mapRef.current;
@@ -197,20 +184,18 @@ export function StationMap({
       fitPoints.push(position);
     });
 
-    // 사용자가 지도를 직접 움직였다면 보고 있는 화면을 유지해요. (자동 이동 금지)
     if (userMovedRef.current) return;
 
-    if (showCurrentLocation) {
-      // 홈: 현위치(파란 점)를 보이는 영역(시트 위) 중앙에 두고 보여줘요.
+    if (showCurrentLocation && highlightId == null) {
       map.setCenter(here);
       map.setZoom(fitMinZoom ?? 15);
       if (centerOffsetY) map.panBy(new maps.Point(0, centerOffsetY));
     } else if (fitPoints.length >= 2) {
-      map.fitBounds(bounds, { top: 60, right: 40, bottom: 60, left: 40 });
+      map.fitBounds(bounds, { top: 80, right: 48, bottom: fitBottomPadding, left: 48 });
     } else {
-      // 표시할 지점이 하나면 그 지점을 적당한 배율로 가운데에 둬요. (과도한 확대 방지)
       map.setCenter(fitPoints[0] ?? here);
       map.setZoom(15);
+      if (centerOffsetY) map.panBy(new maps.Point(0, centerOffsetY));
     }
   }, [
     ready,
@@ -223,6 +208,7 @@ export function StationMap({
     showCurrentLocation,
     fitMinZoom,
     centerOffsetY,
+    fitBottomPadding,
   ]);
 
   if (error != null) {

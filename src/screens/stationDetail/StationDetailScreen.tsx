@@ -9,22 +9,31 @@ interface StationDetailScreenProps {
   onBack: () => void;
 }
 
-/** 주유소 상세 화면: 로딩/에러/본문을 상태에 따라 보여줘요. */
 export function StationDetailScreen({ stationId, onBack }: StationDetailScreenProps) {
   const { detail, loading, errorMessage } = useStationDetail(stationId);
 
   return (
-    <div css={{ paddingBottom: 32 }}>
-      <Header onBack={onBack} title={detail?.name ?? "주유소 정보"} stationId={detail != null ? stationId : null} />
+    <div
+      css={{
+        position: "relative",
+        width: "100%",
+        height: "100dvh",
+        overflow: "hidden",
+        backgroundColor: "var(--bg-map)",
+      }}
+    >
+      <div css={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 50 }}>
+        <Header onBack={onBack} title={detail?.name ?? "주유소 정보"} stationId={detail != null ? stationId : null} />
+      </div>
 
       {loading && (
-        <div css={{ display: "flex", justifyContent: "center", padding: "80px 0" }}>
+        <div css={{ display: "flex", justifyContent: "center", padding: "120px 0" }}>
           <Loader size="medium" />
         </div>
       )}
 
       {!loading && errorMessage != null && (
-        <div css={{ padding: "64px 24px", textAlign: "center", color: "var(--text-muted)" }}>{errorMessage}</div>
+        <div css={{ padding: "120px 24px 0", textAlign: "center", color: "var(--text-muted)" }}>{errorMessage}</div>
       )}
 
       {!loading && detail != null && <DetailBody detail={detail} />}

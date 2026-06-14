@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { DraggableSheet } from "../../components/DraggableSheet";
 import { StationMap } from "../../components/StationMap";
 import { brandName, FUEL_TYPES } from "../../config/fuels";
 import { distanceInMeters } from "../../lib/coords";
@@ -10,7 +11,6 @@ import type { Station, StationDetail } from "../../types";
 import { ActionBar } from "./ActionBar";
 import { DirectionsSheet } from "./DirectionsSheet";
 
-/** 주유소 상세 본문: 지도 + 기본 정보 + 유종별 가격 + 하단 액션바. */
 export function DetailBody({ detail }: { detail: StationDetail }) {
   const [directionsOpen, setDirectionsOpen] = useState(false);
   const userLocation = useUserLocation();
@@ -36,20 +36,34 @@ export function DetailBody({ detail }: { detail: StationDetail }) {
   const hasAnyPrice = FUEL_TYPES.some((fuel) => detail.prices[fuel.code] > 0);
 
   return (
-    <div>
+    <>
       {detail.position != null && mapStation != null && (
-        <StationMap
-          center={detail.position}
-          stations={[mapStation]}
-          highlightId={detail.id}
-          height={200}
-          showCurrentLocation={false}
-        />
+        <div css={{ position: "absolute", inset: 0 }}>
+          <StationMap
+            center={detail.position}
+            stations={[mapStation]}
+            highlightId={detail.id}
+            height="100%"
+            userLocation={userLocation}
+            showCurrentLocation={userLocation != null}
+            centerOffsetY={140}
+            fitBottomPadding={340}
+          />
+        </div>
       )}
 
-      <div css={{ padding: 20 }}>
-        <div css={{ fontSize: 22, fontWeight: 700, color: "var(--text)" }}>{detail.name}</div>
-        <div css={{ marginTop: 6, display: "flex", gap: 6, alignItems: "center" }}>
+      <DraggableSheet
+        title={detail.name}
+        footer={
+          <ActionBar
+            tel={detail.tel}
+            canNavigate={detail.position != null}
+            onCall={() => callPhone(detail.tel)}
+            onDirections={() => setDirectionsOpen(true)}
+          />
+        }
+      >
+        <div css={{ display: "flex", gap: 6, alignItems: "center" }}>
           <span css={{ fontSize: 14, color: "var(--text-muted)" }}>{brandName(detail.brandCode)}</span>
           {detail.isSelf && <Tag>셀프</Tag>}
         </div>
@@ -88,22 +102,12 @@ export function DetailBody({ detail }: { detail: StationDetail }) {
           {detail.tel && <InfoRow label="전화" value={detail.tel} />}
           <InfoRow label="편의시설" value={facilityText(detail)} />
         </Section>
-      </div>
-
-      {/* 고정 액션바에 가리지 않도록 여백 (안전영역 포함) */}
-      <div css={{ height: "calc(96px + env(safe-area-inset-bottom))" }} />
-
-      <ActionBar
-        tel={detail.tel}
-        canNavigate={detail.position != null}
-        onCall={() => callPhone(detail.tel)}
-        onDirections={() => setDirectionsOpen(true)}
-      />
+      </DraggableSheet>
 
       {directionsOpen && detail.position != null && (
         <DirectionsSheet name={detail.name} position={detail.position} onClose={() => setDirectionsOpen(false)} />
       )}
-    </div>
+    </>
   );
 }
 
